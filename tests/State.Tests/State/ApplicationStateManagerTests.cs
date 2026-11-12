@@ -56,12 +56,12 @@ public class ApplicationStateManagerTests
     }
 
     [Test]
-    public void Load_ShouldSetIsInitializedToTrue_AfterLoading()
+    public async Task Load_ShouldSetIsInitializedToTrue_AfterLoading()
     {
         _snapshotStore.GetLatestState().Returns("latest-version");
         _snapshotStore.Read("latest-version", _aggregateStore).Returns(Result.Success());
         
-        var result = _stateManager.Load();
+        var result = await _stateManager.Load();
 
         result.ShouldBeSuccess();
         var status = _stateManager.GetStatus();
@@ -69,17 +69,17 @@ public class ApplicationStateManagerTests
     }
 
     [Test]
-    public void Load_ShouldNotSetIsInitializedToTrue_IfLoadingFails()
+    public async Task Load_ShouldNotSetIsInitializedToTrue_IfLoadingFails()
     {
         _snapshotStore.GetLatestState().Returns("latest-version");
         _snapshotStore.Read("latest-version", _aggregateStore).Returns(Result.Success());
 
-        _stateManager.Load(); // Sets the state to initialized = true
+        await _stateManager.Load(); // Sets the state to initialized = true
 
         _snapshotStore.GetLatestState().Returns("invalid-version");
         _snapshotStore.Read("invalid-version", _aggregateStore).Returns(new TestFailure("Read failed"));
 
-        var result = _stateManager.Load(); // should reset the state to initialized = false
+        var result = await _stateManager.Load(); // should reset the state to initialized = false
 
         result.ShouldBeFailureOfType<TestFailure>();
         var status = _stateManager.GetStatus();
@@ -87,56 +87,56 @@ public class ApplicationStateManagerTests
     }
 
     [Test]
-    public void Load_ShouldClearMutationStore_AfterLoading()
+    public async Task Load_ShouldClearMutationStore_AfterLoading()
     {
         _snapshotStore.GetLatestState().Returns("latest-version");
         _snapshotStore.Read("latest-version", _aggregateStore).Returns(Result.Success());
 
-        var result = _stateManager.Load();
+        var result = await _stateManager.Load();
         result.ShouldBeSuccess();
         _mutationStore.Received(1).Clear();
     }
 
     [Test]
-    public void Load_ShouldNotClearMutationStore_IfLoadingFails()
+    public async Task Load_ShouldNotClearMutationStore_IfLoadingFails()
     { 
         _snapshotStore.GetLatestState().Returns("invalid-version");
         _snapshotStore.Read("invalid-version", _aggregateStore).Returns(new TestFailure("Read failed"));
 
-        var result = _stateManager.Load();
+        var result = await _stateManager.Load();
 
         result.ShouldBeFailureOfType<TestFailure>();
         _mutationStore.DidNotReceive().Clear();
     }
 
     [Test]
-    public void Save_ShouldCallWriteAll_OnSnapshotStore()
+    public async Task Save_ShouldCallWriteAll_OnSnapshotStore()
     {
         _snapshotStore.WriteAll(_aggregateStore).Returns(Result.Success());
         
-        var result = _stateManager.Save();
+        var result = await _stateManager.Save();
 
         result.ShouldBeSuccess();
-        _snapshotStore.Received(1).WriteAll(_aggregateStore);
+        await _snapshotStore.Received(1).WriteAll(_aggregateStore);
     }
 
     [Test]
-    public void Save_ShouldCallClear_OnMutationStore_WhenSaveSucceeds()
+    public async Task Save_ShouldCallClear_OnMutationStore_WhenSaveSucceeds()
     {
         _snapshotStore.WriteAll(_aggregateStore).Returns(Result.Success());
 
-        var result = _stateManager.Save();
+        var result = await _stateManager.Save();
 
         result.ShouldBeSuccess();
         _mutationStore.Received(1).Clear();
     }
 
     [Test]
-    public void Save_ShouldNotCallClear_OnMutationStore_WhenSaveFails()
+    public async Task Save_ShouldNotCallClear_OnMutationStore_WhenSaveFails()
     {
         _snapshotStore.WriteAll(_aggregateStore).Returns(new TestFailure("Write failed"));
 
-        var result = _stateManager.Save();
+        var result = await _stateManager.Save();
 
         result.ShouldBeFailureOfType<TestFailure>();
         _mutationStore.DidNotReceive().Clear();

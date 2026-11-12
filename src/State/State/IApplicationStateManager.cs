@@ -17,12 +17,12 @@ public interface IApplicationStateManager
     /// <summary>
     /// Loads the persisted application state, replacing the current state.
     /// </summary>
-    Result Load(string? identifier = null);
+    Task<Result> Load(string? identifier = null);
 
     /// <summary>
     /// Saves the current application state, persisting it to the underlying storage.
     /// On successful completion, the application state is considered unmodified and the
     /// mutation history is cleared, making the current state the new undo boundary.
     /// </summary>
-    Result Save();
+    Task<Result> Save();
 }

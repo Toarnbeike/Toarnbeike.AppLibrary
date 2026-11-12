@@ -6,7 +6,7 @@ namespace Toarnbeike.AppLibrary.Snapshots.Implementation;
 /// Defines metadata and operations for creating and loading aggregate snapshots from a data store.
 /// </summary>
 /// <remarks>Provides the aggregate type, current snapshot type, schema version, and resource name used to identify and evolve snapshot documents.</remarks>
-internal interface ISnapshotDefinition
+public interface ISnapshotDefinition
 {
     /// <summary>
     /// The type of the aggregate
@@ -34,7 +34,7 @@ internal interface ISnapshotDefinition
     /// </summary>
     /// <param name="dataStore">Data store used as the source for the snapshot.</param>
     /// <returns>Snapshot document containing snapshots of all aggregates of this type.</returns>
-    ISnapshotDocument CreateSnapshot(IAggregateStore dataStore);
+    Task<ISnapshotDocument> CreateSnapshot(IAggregateStore dataStore);
 
     /// <summary>
     /// Load a snapshot document containing the current elements and update the data store with this data.

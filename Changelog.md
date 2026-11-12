@@ -27,6 +27,10 @@ Initial release (internal)
 	- Mutations, with an in memory mutation store and batching support.
 	- Read repositories for aggregates, backed by loaded snapshots.
 
+- `JsonPersistence` library with:
+	- JSON persistence for snapshots, with support for zipped files.
+	- Dependency injection registration for JSON persistence.
+
 - `TicketApp` (example app) with:
 	- Domain model for a ticketing system, with detailed transition logic and domain validation.
 	- Snapshot mapping and migration for the domain model, with dependency injection registration.

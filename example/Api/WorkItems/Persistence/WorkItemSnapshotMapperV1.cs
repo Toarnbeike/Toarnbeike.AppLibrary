@@ -3,6 +3,7 @@ using Toarnbeike.AppLibrary.Snapshots;
 using Toarnbeike.AppLibrary.Snapshots.Audits;
 using Toarnbeike.AppLibrary.TicketApp.Projects;
 using Toarnbeike.AppLibrary.TicketApp.WorkItemTasks;
+using Toarnbeike.AppLibrary.TicketApp.WorkItemTasks.Persistence;
 using Toarnbeike.Optional.Extensions;
 
 namespace Toarnbeike.AppLibrary.TicketApp.WorkItems.Persistence;
@@ -26,7 +27,7 @@ internal sealed class WorkItemSnapshotMapperV1(
     ISnapshotMapper<AuditInfo, AuditInfoSnapshot> auditInfoMapper)
     : ISnapshotMapper<WorkItem, WorkItemSnapshotV1>
 {
-    public WorkItemSnapshotV1 ToSnapshot(WorkItem domainObject) => new WorkItemSnapshotV1(
+    public WorkItemSnapshotV1 ToSnapshot(WorkItem domainObject) => new(
         Id: domainObject.Id.Value,
         ProjectId: domainObject.ProjectId.Value,
         Name: domainObject.Name,

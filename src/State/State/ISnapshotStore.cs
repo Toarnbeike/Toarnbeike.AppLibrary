@@ -36,12 +36,12 @@ public interface ISnapshotStore
     /// <param name="state">The name of the state to read.</param>
     /// <param name="aggregateStore">The aggregate store to read the state into.</param>
     /// <returns>The result of the read operation.</returns>
-    Result Read(string state, IAggregateStore aggregateStore);
+    Task<Result> Read(string state, IAggregateStore aggregateStore);
 
     /// <summary>
     /// Write the current state to the data store.
     /// </summary>
     /// <param name="aggregateStore">The aggregate store containing the state to write.</param>
     /// <returns>The result of the write operation.</returns>
-    Result WriteAll(IAggregateStore aggregateStore);
+    Task<Result> WriteAll(IAggregateStore aggregateStore);
 }

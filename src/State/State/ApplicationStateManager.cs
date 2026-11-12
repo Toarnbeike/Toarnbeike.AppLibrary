@@ -22,22 +22,22 @@ internal sealed class ApplicationStateManager(
             HasRedoHistory: mutationStore.CanRedo);
 
     /// <inheritdoc />
-    public Result Load(string? identifier = null)
+    public async Task<Result> Load(string? identifier = null)
     {
         IsInitialized = false;
 
         var stateFile = identifier is null ? snapshotStore.GetLatestState() : snapshotStore.GetState(identifier);
 
-        return snapshotStore
+        return await snapshotStore
             .Read(stateFile, aggregateStore)
             .Tap(mutationStore.Clear)
             .Tap(() => IsInitialized = true);
     }
 
     /// <inheritdoc />
-    public Result Save()
+    public async Task<Result> Save()
     {
-        return snapshotStore
+        return await snapshotStore
             .WriteAll(aggregateStore)
             .Tap(mutationStore.Clear);
     }

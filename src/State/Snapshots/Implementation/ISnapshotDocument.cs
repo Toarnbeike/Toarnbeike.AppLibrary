@@ -5,7 +5,7 @@
 /// It contains the resource name, snapshot type, schema version, and the collection of snapshots.
 /// In the opposite direction, a snapshot document is created after deserializing the data to the latest snapshot type, and is then used to reconstruct the aggregates from the snapshots.
 /// </summary>
-internal interface ISnapshotDocument
+public interface ISnapshotDocument
 {
     /// <summary>
     /// The resource name used to identify the snapshot document.

@@ -7,6 +7,12 @@
 internal sealed class SnapshotRegistry(IEnumerable<ISnapshotDefinition> definitions, IEnumerable<ISnapshotMigrator> migrators)
 {
     /// <summary>
+    /// Gets all snapshot definitions.
+    /// </summary>
+    /// <returns>An <see cref="IEnumerable{T}"/> containing all <see cref="ISnapshotDefinition"/> instances.</returns>
+    public IEnumerable<ISnapshotDefinition> GetAllDefinitions() => definitions;
+
+    /// <summary>
     /// Get the snapshot definition for a given aggregate type.
     /// </summary>
     /// <remarks>Will be used for serializing snapshots for the given aggregate type.</remarks>

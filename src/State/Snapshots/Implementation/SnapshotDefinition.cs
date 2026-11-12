@@ -28,10 +28,10 @@ internal sealed class SnapshotDefinition<TAggregate, TSnapshot>(
     public string ResourceName => resourceName;
 
     /// <inheritdoc />
-    public ISnapshotDocument CreateSnapshot(IAggregateStore dataStore)
+    public async Task<ISnapshotDocument> CreateSnapshot(IAggregateStore dataStore)
     {
-        var snapshots = dataStore
-            .GetAll<TAggregate>()
+        var snapshots = (await dataStore
+            .GetAll<TAggregate>())
             .Select(mapper.ToSnapshot)
             .ToArray();
 

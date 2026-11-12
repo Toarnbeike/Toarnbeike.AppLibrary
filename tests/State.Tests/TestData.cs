@@ -60,8 +60,8 @@ public sealed class TestSnapshotStore : ISnapshotStore
     public string GetState(string identifier) => "Latest state";
     public IEnumerable<string> GetAvailableIdentifiers() => ["Latest state"];
 
-    public Result Read(string state, IAggregateStore aggregateStore) => Result.Success();
-    public Result WriteAll(IAggregateStore aggregateStore) => Result.Success();
+    public Task<Result> Read(string state, IAggregateStore aggregateStore) => Task.FromResult(Result.Success());
+    public Task<Result> WriteAll(IAggregateStore aggregateStore) => Task.FromResult(Result.Success());
 }
 
 public readonly record struct SimpleAggregateId(Guid Value) : IEntityId;

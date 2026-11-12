@@ -18,7 +18,7 @@ internal sealed class InMemoryAggregateStore : IAggregateStore
     private readonly Dictionary<Type, Dictionary<IEntityId, object>> _stores = [];
     
     /// <inheritdoc />
-    public Option<TAggregate> Get<TAggregate>(IEntityId id)
+    public async Task<Option<TAggregate>> Get<TAggregate>(IEntityId id)
         where TAggregate : IAggregate
     {
         return _stores.TryGetValue(typeof(TAggregate), out var aggregates) 
@@ -28,7 +28,7 @@ internal sealed class InMemoryAggregateStore : IAggregateStore
     }
 
     /// <inheritdoc />
-    public void Set<TAggregate>(IEntityId id, Option<TAggregate> aggregate)
+    public async Task Set<TAggregate>(IEntityId id, Option<TAggregate> aggregate)
         where TAggregate : IAggregate
     {
         if (!_stores.TryGetValue(typeof(TAggregate), out var aggregates))
@@ -44,7 +44,7 @@ internal sealed class InMemoryAggregateStore : IAggregateStore
     }
 
     /// <inheritdoc />
-    public IEnumerable<TAggregate> GetAll<TAggregate>()
+    public async Task<IEnumerable<TAggregate>> GetAll<TAggregate>()
         where TAggregate : IAggregate
     {
         return _stores.TryGetValue(typeof(TAggregate), out var aggregates)
@@ -53,7 +53,7 @@ internal sealed class InMemoryAggregateStore : IAggregateStore
     }
     
     /// <inheritdoc />
-    public void SetAll<TAggregate>(IEnumerable<TAggregate> aggregates)
+    public async Task SetAll<TAggregate>(IEnumerable<TAggregate> aggregates)
         where TAggregate : IAggregate
     {
         _stores.Clear();

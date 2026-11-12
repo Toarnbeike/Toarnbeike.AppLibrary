@@ -15,7 +15,7 @@ public interface IAggregateStore
     /// <typeparam name="TAggregate">The type of the aggregate to retrieve</typeparam>
     /// <param name="id">The id of the aggregate to retrieve</param>
     /// <returns>The aggregate if found, otherwise None</returns>
-    Option<TAggregate> Get<TAggregate>(IEntityId id)
+    Task<Option<TAggregate>> Get<TAggregate>(IEntityId id)
         where TAggregate : IAggregate;
 
     /// <summary>
@@ -25,7 +25,7 @@ public interface IAggregateStore
     /// <typeparam name="TAggregate">The type of the aggregate to set</typeparam>
     /// <param name="id">The id of the aggregate to set</param>
     /// <param name="aggregate">The aggregate to set</param>
-    void Set<TAggregate>(IEntityId id, Option<TAggregate> aggregate)
+    Task Set<TAggregate>(IEntityId id, Option<TAggregate> aggregate)
         where TAggregate : IAggregate;
 
     /// <summary>
@@ -33,7 +33,7 @@ public interface IAggregateStore
     /// </summary>
     /// <typeparam name="TAggregate">The type of the aggregates to retrieve</typeparam>
     /// <returns>An enumerable containing all aggregates of the specified type</returns>
-    IEnumerable<TAggregate> GetAll<TAggregate>()
+    Task<IEnumerable<TAggregate>> GetAll<TAggregate>()
         where TAggregate : IAggregate;
 
     /// <summary>
@@ -41,7 +41,7 @@ public interface IAggregateStore
     /// </summary>
     /// <typeparam name="TAggregate">The type of the aggregates to set</typeparam>
     /// <param name="aggregates">The aggregates to set</param>
-    void SetAll<TAggregate>(
+    Task SetAll<TAggregate>(
         IEnumerable<TAggregate> aggregates)
         where TAggregate : IAggregate;
 }

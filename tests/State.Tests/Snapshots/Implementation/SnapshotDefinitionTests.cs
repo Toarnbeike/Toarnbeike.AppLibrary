@@ -39,7 +39,7 @@ public class SnapshotDefinitionTests
     }
 
     [Test]
-    public void CreateSnapshot_Should_CreateSnapshotDocumentWithMappedSnapshots()
+    public async Task CreateSnapshot_Should_CreateSnapshotDocumentWithMappedSnapshots()
     {
         var store = Substitute.For<IAggregateStore>();
         var subEntity = SubEntity.CreateNew("TestData");
@@ -48,7 +48,7 @@ public class SnapshotDefinitionTests
         _mapper.ToSnapshot(aggregate).Returns(
             new TestSnapshotV2(aggregate.Id.Value, new SubEntitySnapshotV1(subEntity.Id.Value, subEntity.Data)));
 
-        var document = _definition.CreateSnapshot(store);
+        var document = await _definition.CreateSnapshot(store);
 
         document.ShouldNotBeNull();
         var castedDocument = document.ShouldBeOfType<SnapshotDocument<TestSnapshotV2>>();

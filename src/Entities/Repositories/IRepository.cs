@@ -18,11 +18,11 @@ public interface IRepository<TAggregate, in TId>
     /// </summary>
     /// <param name="id">Identifier of the aggregate to retrieve.</param>
     /// <returns>A result that contains the aggregate when found; otherwise, an <see cref="EntitiyNotFoundFailure{TAggregate}"/>.</returns>
-    Result<TAggregate> Get(TId id);
+    Task<Result<TAggregate>> Get(TId id);
 
     /// <summary>
     /// Retrieves all aggregate instances. If none are found, an empty sequence is returned.
     /// </summary>
     /// <returns>A sequence containing all aggregate instances.</returns>
-    IEnumerable<TAggregate> GetAll();
+    Task<IEnumerable<TAggregate>> GetAll();
 }
