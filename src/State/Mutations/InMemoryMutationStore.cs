@@ -31,7 +31,7 @@ internal sealed class InMemoryMutationStore : IMutationStore
     public Option<string> RedoDescription => CanRedo ? Option.Some(_redoStack.Peek().MutationDescription) : Option.None;
 
     /// <inheritdoc/>
-    public Result Undo()
+    public async Task<Result> Undo()
     {
         if (!CanUndo)
         {
@@ -39,13 +39,13 @@ internal sealed class InMemoryMutationStore : IMutationStore
         }
 
         var mutation = _undoStack.Pop();
-        mutation.Revert();
+        await mutation.Revert();
         _redoStack.Push(mutation);
         return Result.Success();
     }
 
     /// <inheritdoc/>
-    public Result Redo()
+    public async Task<Result> Redo()
     {
         if (!CanRedo)
         {
@@ -53,7 +53,7 @@ internal sealed class InMemoryMutationStore : IMutationStore
         }
 
         var mutation = _redoStack.Pop();
-        mutation.Apply();
+        await mutation.Apply();
         _undoStack.Push(mutation);
         return Result.Success();
     }

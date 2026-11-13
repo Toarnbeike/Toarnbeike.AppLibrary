@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Toarnbeike.AppLibrary.Entities;
 using Toarnbeike.AppLibrary.Entities.Audits;
+using Toarnbeike.AppLibrary.Events;
 using Toarnbeike.AppLibrary.Mutations;
 using Toarnbeike.AppLibrary.Repositories;
 using Toarnbeike.AppLibrary.Snapshots;
@@ -9,6 +10,7 @@ using Toarnbeike.AppLibrary.Snapshots.Audits;
 using Toarnbeike.AppLibrary.Snapshots.Implementation;
 using Toarnbeike.AppLibrary.Snapshots.Implementation.Validations;
 using Toarnbeike.AppLibrary.State;
+using Toarnbeike.AppLibrary.UoW;
 
 namespace Toarnbeike.AppLibrary.DependencyInjection;
 
@@ -28,6 +30,7 @@ public static class DependencyInjectionExtensions
             services.AddSingleton<IAggregateStore, InMemoryAggregateStore>();
             services.AddSingleton<IMutationStore, InMemoryMutationStore>();
             services.AddSingleton<ISnapshotStore, TSnapshotStore>();
+            services.AddUnitOfWork();
             services.AddNonAggregateMapper<AuditInfo, AuditInfoSnapshot, AuditInfoSnapshotMapperV1>();
             services.AddNonAggregateMapper<SoftDeleteInfo, SoftDeleteInfoSnapshot, SoftDeleteInfoSnapshotMapperV1>();
             services.AddSnapshotRegistry();
@@ -131,6 +134,14 @@ public static class DependencyInjectionExtensions
                 throw new InvalidOperationException($"The type {typeof(TDomainObject).Name} is an aggregate and cannot be registered as a non-aggregate snapshot mapper.");
             }
             services.AddSingleton<ISnapshotMapper<TDomainObject, TSnapshot>, TMapper>();
+            return services;
+        }
+
+        private IServiceCollection AddUnitOfWork()
+        {
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddSingleton<IEventDispatcher, EventDispatcher>();
+            services.AddSingleton<EventHandlerFactory>();
             return services;
         }
 

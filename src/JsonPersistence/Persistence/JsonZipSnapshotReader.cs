@@ -77,12 +77,7 @@ internal sealed class JsonZipSnapshotReader(
         }
 
         var documentType = typeof(SnapshotDocument<>).MakeGenericType(snapshotType);
-        var document = Activator.CreateInstance(documentType, resourceName, collection);
-
-        if (document is null)
-        {
-            return new InvalidSnapshotDataFailure(resourceName, schemaVersion);
-        }
+        var document = Activator.CreateInstance(documentType, resourceName, collection)!;
 
         return Result.Success((ISnapshotDocument)document);
     }

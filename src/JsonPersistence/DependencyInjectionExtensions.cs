@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
 using Toarnbeike.AppLibrary.DependencyInjection;
 using Toarnbeike.AppLibrary.Persistence;
 
@@ -15,6 +16,12 @@ public static class DependencyInjectionExtensions
     {
         services.AddSingleton<ISnapshotWriter, JsonZipSnapshotWriter>();
         services.AddSingleton<ISnapshotReader, JsonZipSnapshotReader>();
+        services.AddSingleton(sp => new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            PropertyNameCaseInsensitive = true
+        });
         services.AddStateManagement<JsonZipSnapshotStore>();
         return services;
     }

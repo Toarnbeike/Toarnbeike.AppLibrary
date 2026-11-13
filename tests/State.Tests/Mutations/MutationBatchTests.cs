@@ -2,39 +2,49 @@
 
 public class MutationBatchTests
 {
+    private readonly List<string> _appliedActions = [];
+    private readonly List<string> _revertedActions = [];
+
     [Test]
-    public void MutationBatch_Apply_CallsActionsInOrder()
+    public async Task MutationBatch_Apply_CallsActionsInOrder()
     {
-        var appliedActions = new List<string>();
-        var revertedActions = new List<string>();
-        var mutation1 = new Mutation("Mutation1",
-            () => appliedActions.Add("Mutation1 Applied"),
-            () => revertedActions.Add("Mutation1 Reverted"));
-        var mutation2 = new Mutation("Mutation2",
-            () => appliedActions.Add("Mutation2 Applied"),
-            () => revertedActions.Add("Mutation2 Reverted"));
+        var mutation1 = CreateMutation(1);
+        var mutation2 = CreateMutation(2);
 
         var batch = new MutationBatch([mutation1, mutation2], "Batch");
-        batch.Apply();
-        appliedActions.ShouldBe(["Mutation1 Applied", "Mutation2 Applied"]);
+        await batch.Apply();
+        _appliedActions.ShouldBe(["Mutation1 Applied", "Mutation2 Applied"]);
         batch.MutationDescription.ShouldBe("Batch");
     }
 
     [Test]
-    public void MutationBatch_Revert_CallsActionsInReverseOrder()
+    public async Task MutationBatch_Revert_CallsActionsInReverseOrder()
     {
-        var appliedActions = new List<string>();
-        var revertedActions = new List<string>();
-        var mutation1 = new Mutation("Mutation1",
-            () => appliedActions.Add("Mutation1 Applied"),
-            () => revertedActions.Add("Mutation1 Reverted"));
-        var mutation2 = new Mutation("Mutation2",
-            () => appliedActions.Add("Mutation2 Applied"),
-            () => revertedActions.Add("Mutation2 Reverted"));
+        var mutation1 = CreateMutation(1);
+        var mutation2 = CreateMutation(2);
 
         var batch = new MutationBatch([mutation1, mutation2], "Batch");
 
-        batch.Revert();
-        revertedActions.ShouldBe(["Mutation2 Reverted", "Mutation1 Reverted"]);
+        await batch.Revert();
+        _revertedActions.ShouldBe(["Mutation2 Reverted", "Mutation1 Reverted"]);
+    }
+
+    private Mutation CreateMutation(int index)
+    {
+        return new Mutation($"Mutation{index}",
+            () => Apply($"Mutation{index} Applied"),
+            () => Revert($"Mutation{index} Reverted"));
+    }
+
+    private Task Apply(string action)
+    {
+        _appliedActions.Add(action);
+        return Task.CompletedTask;
+    }
+
+    private Task Revert(string action)
+    {
+        _revertedActions.Add(action);
+        return Task.CompletedTask;
     }
 }

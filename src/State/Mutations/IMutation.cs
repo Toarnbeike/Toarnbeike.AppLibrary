@@ -13,10 +13,10 @@ public interface IMutation
     /// <summary>
     /// Apply the mutation.
     /// </summary>
-    void Apply();
+    Task Apply();
 
     /// <summary>
     /// Revert the mutation.
     /// </summary>
-    void Revert();
+    Task Revert();
 }

@@ -6,32 +6,42 @@ public class MutationTests
     private const string _modifiedState = "Modified State";
 
     [Test]
-    public void Apply_CallsApplyAction()
+    public async Task Apply_CallsApplyAction()
     {
         var actualState = _originalState;
 
-        var mutation = new Mutation("Test",
-            () => actualState = _modifiedState,
-            () => actualState = _originalState
-        );
+        var mutation = new Mutation("Test", () =>
+        {
+            actualState = _modifiedState;
+            return Task.CompletedTask;
+        }, () =>
+        {
+            actualState = _originalState;
+            return Task.CompletedTask;
+        });
 
-        mutation.Apply();
+        await mutation.Apply();
 
         actualState.ShouldBe(_modifiedState);
     }
 
     [Test]
-    public void Revert_CallsRevertAction()
+    public async Task Revert_CallsRevertAction()
     {
         var actualState = _originalState;
 
-        var mutation = new Mutation("Test",
-            () => actualState = _modifiedState,
-            () => actualState = _originalState
-        );
+        var mutation = new Mutation("Test", () =>
+        {
+            actualState = _modifiedState;
+            return Task.CompletedTask;
+        }, () =>
+        {
+            actualState = _originalState;
+            return Task.CompletedTask;
+        });
 
-        mutation.Apply();
-        mutation.Revert();
+        await mutation.Apply();
+        await mutation.Revert();
 
         actualState.ShouldBe(_originalState);
     }

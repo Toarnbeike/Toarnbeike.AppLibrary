@@ -39,12 +39,12 @@ public interface IMutationStore
     /// <summary>
     /// Execute the undo method of the most recent mutation in the store, effectively undoing the last mutation that was registered.
     /// </summary>
-    Result Undo();
+    Task<Result> Undo();
 
     /// <summary>
     /// Execute the redo method of the most recently undone mutation in the store, effectively redoing the last mutation that was undone.
     /// </summary>
-    Result Redo();
+    Task<Result> Redo();
 
     /// <summary>
     /// Clear all mutations from the store, effectively resetting the undo and redo stacks.

@@ -1,9 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-  </PropertyGroup>
+	<PropertyGroup>
+		<PackageId>Toarnbeike.AppLibrary.Entities</PackageId>
+		<!-- Version is managed centrally in Directory.build.props to keep versions in sync.-->
+		<Description>Entities for the Toarnbeike.AppLibrary</Description>
+		<PackageTags>Toarnbeike AppLibrary Entities Aggregate ValueObjects Transitions Repository</PackageTags>
+	</PropertyGroup>
 
+	<ItemGroup>
+		<None Include="../../README.md" Pack="true" PackagePath="" />
+	</ItemGroup>
+	
 	<ItemGroup>
 		<PackageReference Include="Toarnbeike.Optional" />
 		<PackageReference Include="Toarnbeike.Results" />

@@ -11,7 +11,7 @@ public class InMemoryMutationStoreTests
     [Test]
     public void AddMutation_AddsMutationToStore()
     {
-        var mutation = new Mutation("Test", () => { }, () => { });
+        var mutation = CreateEmptyMutation("Test");
 
         _store.RegisterMutation(mutation);
 
@@ -22,37 +22,43 @@ public class InMemoryMutationStoreTests
     }
 
     [Test]
-    public void AddMutation_ClearsRedoStack()
+    public async Task AddMutation_ClearsRedoStack()
     {
-        var mutation1 = new Mutation("Test1", () => { }, () => { });
-        var mutation2 = new Mutation("Test2", () => { }, () => { });
+        var mutation1 = CreateEmptyMutation("Test1");
+        var mutation2 = CreateEmptyMutation("Test2");
 
         _store.RegisterMutation(mutation1);
-        _store.Undo();
+        await _store.Undo();
         _store.RegisterMutation(mutation2);
 
         _store.CanRedo.ShouldBeFalse();
     }
 
     [Test]
-    public void Undo_ShouldReturn_MethodUnavailableFailure_WhenNoMutationsToUndo()
+    public async Task Undo_ShouldReturn_MethodUnavailableFailure_WhenNoMutationsToUndo()
     {
-        var failure = _store.Undo().ShouldBeFailureOfType<MethodUnavailableFailure>();
+        var failure = (await _store.Undo()).ShouldBeFailureOfType<MethodUnavailableFailure>();
         failure.MethodName.ShouldBe(nameof(_store.Undo));
         failure.Reason.ShouldBe("No mutations to undo. Check CanUndo before calling Undo.");
     }
 
     [Test]
-    public void Undo_Should_RevertLastMutation()
+    public async Task Undo_Should_RevertLastMutation()
     {
         var mutationApplied = false;
         var mutationReverted = false;
-        var mutation = new Mutation("Test",
-            () => mutationApplied = true,
-            () => mutationReverted = true);
+        var mutation = new Mutation("Test", () =>
+        {
+            mutationApplied = true;
+            return Task.CompletedTask;
+        }, () =>
+        {
+            mutationReverted = true;
+            return Task.CompletedTask;
+        });
 
         _store.RegisterMutation(mutation);
-        var result = _store.Undo();
+        var result = await _store.Undo();
 
         result.ShouldBeSuccess();
         mutationApplied.ShouldBeFalse();
@@ -60,12 +66,12 @@ public class InMemoryMutationStoreTests
     }
 
     [Test]
-    public void Undo_Should_PushMutationToRedoStack()
+    public async Task Undo_Should_PushMutationToRedoStack()
     {
-        var mutation = new Mutation("Test", () => { }, () => { });
+        var mutation = CreateEmptyMutation("Test");
         _store.RegisterMutation(mutation);
 
-        _store.Undo();
+        await _store.Undo();
 
         _store.CanRedo.ShouldBeTrue();
         _store.RedoDescription.ShouldBeSome("Test");
@@ -75,27 +81,33 @@ public class InMemoryMutationStoreTests
     }
 
     [Test]
-    public void Redo_ShouldReturn_MethodUnavailableFailure_WhenNoMutationsToRedo()
+    public async Task Redo_ShouldReturn_MethodUnavailableFailure_WhenNoMutationsToRedo()
     {
-        var failure = _store.Redo().ShouldBeFailureOfType<MethodUnavailableFailure>();
+        var failure = (await _store.Redo()).ShouldBeFailureOfType<MethodUnavailableFailure>();
 
         failure.MethodName.ShouldBe(nameof(_store.Redo));
         failure.Reason.ShouldBe("No mutations to redo. Check CanRedo before calling Redo.");
     }
 
     [Test]
-    public void Redo_Should_ApplyLastUndoneMutation()
+    public async Task Redo_Should_ApplyLastUndoneMutation()
     {
         var mutationApplied = false;
         var mutationReverted = false;
-        var mutation = new Mutation("Test",
-            () => mutationApplied = true,
-            () => mutationReverted = true);
+        var mutation = new Mutation("Test", () =>
+        {
+            mutationApplied = true;
+            return Task.CompletedTask;
+        }, () =>
+        {
+            mutationReverted = true;
+            return Task.CompletedTask;
+        });
 
         _store.RegisterMutation(mutation);
 
-        _store.Undo();
-        var result = _store.Redo();
+        await _store.Undo();
+        var result = await _store.Redo();
 
         result.ShouldBeSuccess();
         mutationApplied.ShouldBeTrue();
@@ -103,12 +115,12 @@ public class InMemoryMutationStoreTests
     }
 
     [Test]
-    public void Redo_Should_PushMutationToUndoStack()
+    public async Task Redo_Should_PushMutationToUndoStack()
     {
-        var mutation = new Mutation("Test", () => { }, () => { });
+        var mutation = CreateEmptyMutation("Test");
         _store.RegisterMutation(mutation);
-        _store.Undo();
-        _store.Redo();
+        await _store.Undo();
+        await _store.Redo();
 
         _store.CanUndo.ShouldBeTrue();
     }
@@ -116,19 +128,24 @@ public class InMemoryMutationStoreTests
     [Test]
     public void Clear_ShouldClearUndoStack()
     {
-        var mutation = new Mutation("Test", () => { }, () => { });
+        var mutation = CreateEmptyMutation("Test");
         _store.RegisterMutation(mutation);
         _store.Clear();
         _store.CanUndo.ShouldBeFalse();
     }
 
     [Test]
-    public void Clear_ShouldClearRedoStack()
+    public async Task Clear_ShouldClearRedoStack()
     {
-        var mutation = new Mutation("Test", () => { }, () => { });
+        var mutation = CreateEmptyMutation("Test");
         _store.RegisterMutation(mutation);
-        _store.Undo();
+        await _store.Undo();
         _store.Clear();
         _store.CanRedo.ShouldBeFalse();
+    }
+
+    private static Mutation CreateEmptyMutation(string description = "Test")
+    {
+        return new Mutation(description, () => Task.CompletedTask, () => Task.CompletedTask);
     }
 }

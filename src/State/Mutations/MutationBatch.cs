@@ -1,6 +1,4 @@
-﻿using Toarnbeike.AppLibrary.Extensions;
-
-namespace Toarnbeike.AppLibrary.Mutations;
+﻿namespace Toarnbeike.AppLibrary.Mutations;
 
 /// <summary>
 /// A collection of mutations that can be applied and reverted as a single operation.
@@ -13,14 +11,20 @@ internal sealed class MutationBatch(IEnumerable<IMutation> mutations, string bat
     public string MutationDescription => batchDescription;
 
     /// <inheritdoc/>
-    public void Apply()
+    public async Task Apply()
     {
-        mutations.ForEach(mutation => mutation.Apply());
+        foreach (var mutation in mutations)
+        {
+            await mutation.Apply();
+        }   
     }
 
     /// <inheritdoc/>
-    public void Revert()
+    public async Task Revert()
     {
-        mutations.Reverse().ForEach(mutation => mutation.Revert());
+        foreach (var mutation in mutations.Reverse())
+        {
+            await mutation.Revert();
+        }
     }
 }
