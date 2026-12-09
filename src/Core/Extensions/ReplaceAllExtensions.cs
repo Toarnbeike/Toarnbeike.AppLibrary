@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace Toarnbeike.AppLibrary.DependencyInjection;
+namespace Toarnbeike.AppLibrary.Extensions;
 
 /// <summary>
 /// Extensions on the IServiceCollection that allow explicit replacement of all existing registrations of a service with the newly provided implementation.

@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
-namespace Toarnbeike.AppLibrary.DependencyInjection;
+namespace Toarnbeike.AppLibrary.Extensions;
 
 /// <summary>
 /// Select assemblies to scan for implementations of services and open generic services.
@@ -17,8 +17,33 @@ public class AssemblySelector
     private readonly HashSet<Assembly> _assemblies = [];
 
     /// <summary>
+    /// Static factory method to select one or more assemblies in a selector.
+    /// </summary>
+    /// <param name="assemblies">The assemblies to initialize the selector with.</param>
+    /// <returns>A new instance of an <see cref="AssemblySelector"/>, which can be used to add additional assemblies.</returns>
+    public static AssemblySelector From(params Assembly[] assemblies)
+    {
+        var selector = new AssemblySelector();
+        selector.FromAssemblies(assemblies);
+        return selector;
+    }
+
+    /// <summary>
+    /// Static factory method to select an assembly containing the specified type.
+    /// </summary>
+    /// <typeparam name="TType">The type whose containing assembly to initialize the selector with.</typeparam>
+    /// <returns>A new instance of an <see cref="AssemblySelector"/>, which can be used to add additional assemblies.</returns>
+    public static AssemblySelector FromContaining<TType>() where TType : class
+    {
+        var selector = new AssemblySelector();
+        selector.FromAssemblyContaining<TType>();
+        return selector;
+    }
+
+    /// <summary>
     /// Add a specific assembly to the list of assemblies to scan for implementations of services.
     /// </summary>
+    /// <param name="assembly">The assembly to add.</param>
     /// <returns>The selector for fluent chaining.</returns>
     public AssemblySelector FromAssembly(Assembly assembly)
     {
@@ -29,6 +54,7 @@ public class AssemblySelector
     /// <summary>
     /// Add a set of assemblies to the list of assemblies to scan for implementations of services.
     /// </summary>
+    /// <param name="assemblies">The assemblies to add.</param>
     /// <returns>The selector for fluent chaining.</returns>
     public AssemblySelector FromAssemblies(params Assembly[] assemblies)
     {
@@ -42,6 +68,7 @@ public class AssemblySelector
     /// <summary>
     /// Add the assembly of the specified type to the list of assemblies to scan for implementations of services.
     /// </summary>
+    /// <typeparam name="TType">The type whose containing assembly to add.</typeparam>
     /// <returns>The selector for fluent chaining.</returns>
     public AssemblySelector FromAssemblyContaining<TType>() where TType : class
     {
@@ -55,7 +82,7 @@ public class AssemblySelector
     /// <returns>The selector for fluent chaining.</returns>
     public AssemblySelector FromExecutingAssembly()
     {
-        _assemblies.Add(System.Reflection.Assembly.GetExecutingAssembly());
+        _assemblies.Add(Assembly.GetExecutingAssembly());
         return this;
     }
 

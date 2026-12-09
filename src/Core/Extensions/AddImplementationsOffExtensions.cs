@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
-namespace Toarnbeike.AppLibrary.DependencyInjection;
+namespace Toarnbeike.AppLibrary.Extensions;
 
 /// <summary>
 /// Extensions on the <see cref="IServiceCollection"/> interface to auto register services from assemblies.

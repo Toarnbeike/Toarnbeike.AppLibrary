@@ -9,4 +9,9 @@ public interface ICurrentUserProvider
     /// Gets the user name.
     /// </summary>
     string UserName { get; }
+
+    /// <summary>
+    /// Get the name of the system the user is using.
+    /// </summary>
+    string SystemName { get; }
 }

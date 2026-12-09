@@ -1,4 +1,4 @@
-﻿using Toarnbeike.Results.Failures;
+﻿using Toarnbeike.Results;
 
 namespace Toarnbeike.AppLibrary.Failures;
 

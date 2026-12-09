@@ -1,3 +1,5 @@
+using Toarnbeike.AppLibrary.Extensions;
+
 namespace Toarnbeike.AppLibrary.DependencyInjection;
 
 public class AssemblySelectorTests

@@ -1,5 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
+using Toarnbeike.AppLibrary.Extensions;
 
 namespace Toarnbeike.AppLibrary.DependencyInjection;
 
