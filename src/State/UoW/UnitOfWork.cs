@@ -6,9 +6,6 @@ using Toarnbeike.AppLibrary.Mutations;
 using Toarnbeike.AppLibrary.Repositories;
 using Toarnbeike.AppLibrary.Services;
 using Toarnbeike.AppLibrary.Transitions;
-using Toarnbeike.Optional;
-using Toarnbeike.Results;
-using Toarnbeike.Results.Failures;
 
 namespace Toarnbeike.AppLibrary.UoW;
 
@@ -32,6 +29,7 @@ internal sealed partial class UnitOfWork(
             TransitionType.Created => ApplyCreated(transition.Value),
             TransitionType.Modified => await ApplyModified(transition.Value),
             TransitionType.Deleted => ApplyDeleted(transition.Value),
+            TransitionType.Reordered => await ApplyReordered(transition.Value),
             _ => throw new ArgumentOutOfRangeException(nameof(transition), "Unknown transition type")
         };
 
@@ -113,7 +111,7 @@ internal sealed partial class UnitOfWork(
     {
         if (created is IAuditable<TAggregate> auditable)
         {
-            created = auditable.WithAuditInfo(AuditInfo.Empty.WithCreated(currentUserProvider.UserName, dateTimeProvider.Now));
+            created = auditable.WithAuditInfo(AuditInfo.Created(currentUserProvider.UserName, dateTimeProvider.Now));
         }
 
         return (Option.None, created);
@@ -139,6 +137,13 @@ internal sealed partial class UnitOfWork(
             : Option.None;
 
         return (beforeDeletion, deleted);
+    }
+
+    private async Task<(Option<TAggregate> previous, Option<TAggregate> current)> ApplyReordered<TAggregate>(TAggregate reordered)
+        where TAggregate : IAggregate
+    {
+        var previous = await dataStore.Get<TAggregate>(reordered.EntityId);
+        return (previous, reordered);
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Applying {transitionType} to entity {entityId} by user {userName}")]

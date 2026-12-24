@@ -32,6 +32,12 @@ public static class DomainTransitionExtensions
         /// <param name="eventFactories">Construction factories for domain events from the to be deleted instance of the aggregate.</param>
         public Transition<TAggregate> Deleted(params Func<TAggregate, IDomainEvent>[] eventFactories) =>
             Transition<TAggregate>.Deleted(value, [.. eventFactories.Select(factory => factory(value))]);
+
+        /// <summary>
+        /// Creates a transition that represents elements of the aggregate being reordered but unmodified.
+        /// </summary>
+        public Transition<TAggregate> Reordered() =>
+            Transition<TAggregate>.Reordered(value);
     }
 
     /// <summary>

@@ -23,3 +23,28 @@ Library project to ease development of applications with immutable domains and v
 - `JsonPersistence` library with:
 	- JSON persistence for snapshots, with support for zipped files.
 	- Dependency injection registration for JSON persistence.
+
+## Ordered entities in an immutable aggregate
+
+Store an `ImmutableOrderedCollection<TEntity, TId>` in the aggregate and expose a
+computed `AggregateOrderedCollection` proxy. Supply a function that creates the new
+aggregate and validates its invariants:
+
+```csharp
+public sealed record Project(ProjectId Id, ImmutableOrderedCollection<TaskItem, TaskId> Items)
+	: IAggregate<ProjectId>
+{
+	public AggregateOrderedCollection<Project, TaskItem, TaskId> Tasks =>
+		new(this, Items,
+			static (project, items) => Result.Success(project with { Items = items }),
+			nameof(Tasks));
+}
+```
+
+`project.Tasks.Add(item)` returns a `Result<Transition<Project>>`. Add, replace,
+remove and clear produce modified transitions; move operations produce reordered
+transitions. Invalid operations and unchanged moves return failures. The update
+function can return a failure to enforce aggregate invariants; transitions contain no
+new domain events unless the caller adds them. Keep only the underlying collection in
+aggregate state and use the returned aggregate for subsequent operations: a proxy is
+bound to the snapshot from which it was obtained.

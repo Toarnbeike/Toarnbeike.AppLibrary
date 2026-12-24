@@ -1,6 +1,4 @@
-﻿using Toarnbeike.Optional;
-
-namespace Toarnbeike.AppLibrary.Entities.Audits;
+﻿namespace Toarnbeike.AppLibrary.Entities.Audits;
 
 /// <summary>
 /// Audit information for an entity, including creation and last modification details.
@@ -27,8 +25,8 @@ public readonly record struct AuditInfo(
     /// <param name="user">The user who created the entity.</param>
     /// <param name="created">The date and time when the entity was created.</param>
     /// <returns>A new instance of the audit information with the updated creation details.</returns>
-    public AuditInfo WithCreated(string user, DateTimeOffset created) =>
-        this with { CreatedAt = created, CreatedBy = user };
+    public static AuditInfo Created(string user, DateTimeOffset created) =>
+        new(created, user, Option.None, Option.None);
 
     /// <summary>
     /// Updates the audit information with the specified last modification details.

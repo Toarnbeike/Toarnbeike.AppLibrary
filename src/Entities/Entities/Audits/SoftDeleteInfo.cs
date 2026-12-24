@@ -1,6 +1,4 @@
-﻿using Toarnbeike.Optional;
-
-namespace Toarnbeike.AppLibrary.Entities.Audits;
+﻿namespace Toarnbeike.AppLibrary.Entities.Audits;
 
 /// <summary>
 /// Soft delete information for an entity, including deletion status and details.

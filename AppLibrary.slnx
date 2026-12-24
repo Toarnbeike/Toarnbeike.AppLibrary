@@ -7,10 +7,11 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/AppLibrary/AppLibrary.csproj" />
     <Project Path="src/Core/Core.csproj" />
+    <Project Path="src/Documents/Documents.csproj" Id="d9c406be-296c-4d59-b8a8-23a6c3a71654" />
     <Project Path="src/Entities/Entities.csproj" />
-    <Project Path="src/JsonPersistence/JsonPersistence.csproj" />
+    <Project Path="src/Persistence.Json/Persistence.Json.csproj" Id="c4f5dfb8-05ab-4b45-9be2-09da7afa0cd0" />
+    <Project Path="src/Persistence/Persistence.csproj" Id="dc5cbad0-6ee1-4111-ad4a-76e2a6b88313" />
     <Project Path="src/State/State.csproj" />
   </Folder>
   <Folder Name="/tests/">

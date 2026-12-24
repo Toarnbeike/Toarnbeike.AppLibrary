@@ -2,6 +2,9 @@
 	<PropertyGroup>
 		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 	</PropertyGroup>
+	<ItemGroup Label="Documents">
+		<PackageVersion Include="QuestPDF" Version="2026.9.2" />
+	</ItemGroup>
 	<ItemGroup Label="Microsoft.Extensions">
 		<PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
 		<PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
@@ -10,6 +13,7 @@
 		<PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.14" />
 	</ItemGroup>
 	<ItemGroup Label="Toarnbeike">
+		<PackageVersion Include="Toarnbeike.Functional" Version="0.1" />
 		<PackageVersion Include="Toarnbeike.Functional.Results" Version="0.1" />
 		<PackageVersion Include="Toarnbeike.Optional" Version="2.1.0" />
 		<PackageVersion Include="Toarnbeike.Results" Version="3.0.0-beta.2" />

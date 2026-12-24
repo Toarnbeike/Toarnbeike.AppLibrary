@@ -1,6 +1,5 @@
 ﻿#pragma warning disable S3011
 using System.Reflection;
-using Toarnbeike.Results;
 
 namespace Toarnbeike.AppLibrary.Events;
 

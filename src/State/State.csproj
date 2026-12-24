@@ -18,7 +18,5 @@
 	
 	<ItemGroup>
 		<InternalsVisibleTo Include="State.Tests" />
-		<InternalsVisibleTo Include="JsonPersistence" />
-		<InternalsVisibleTo Include="JsonPersistence.Tests" />
 	</ItemGroup>
 </Project>

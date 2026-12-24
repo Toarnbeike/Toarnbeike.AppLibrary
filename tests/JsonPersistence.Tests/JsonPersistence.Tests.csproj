@@ -14,10 +14,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\src\JsonPersistence\JsonPersistence.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<Using Include="NSubstitute" />
 		<Using Include="Shouldly" />
 	</ItemGroup>

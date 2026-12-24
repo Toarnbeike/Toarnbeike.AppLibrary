@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<PackageId>Toarnbeike.AppLibrary.Documents</PackageId>
+		<!-- Version is managed centrally in Directory.build.props to keep versions in sync.-->
+		<Description>Printing documents using Toarnbeike.AppLibrary</Description>
+		<PackageTags>Toarnbeike AppLibrary Documents Print Pdf QuestPdf</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Toarnbeike.Functional.Results" />
+		<PackageReference Include="QuestPDF" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="../../README.md" Pack="true" PackagePath="" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Documents.Tests" />
+	</ItemGroup>
+</Project>

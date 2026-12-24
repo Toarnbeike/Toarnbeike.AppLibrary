@@ -12,8 +12,7 @@
 	</ItemGroup>
 	
 	<ItemGroup>
-		<PackageReference Include="Toarnbeike.Optional" />
-		<PackageReference Include="Toarnbeike.Results" />
+		<PackageReference Include="Toarnbeike.Functional" />
 	</ItemGroup>
 
 </Project>

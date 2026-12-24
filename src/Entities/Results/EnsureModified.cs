@@ -1,8 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Toarnbeike.AppLibrary.Entities;
 using Toarnbeike.AppLibrary.Failures;
-using Toarnbeike.Results;
-using Toarnbeike.Results.Extensions;
 
 namespace Toarnbeike.AppLibrary.Results;
 
@@ -11,8 +9,6 @@ namespace Toarnbeike.AppLibrary.Results;
 /// </summary>
 public static class EnsureModifiedExtensions
 {
-    private const string MissingPropertyName = "Property";
-
     /// <summary>
     /// Validates that the entity value in the result differs from the current entity.
     /// </summary>
@@ -47,8 +43,9 @@ public static class EnsureModifiedExtensions
     /// <param name="propertyName">The property name used in validation messages. If not provided, the argument expression for currentValue is used.</param>
     /// <returns>A successful result containing the new property value when the input result is successful and the value is modified; otherwise, a failed result.</returns>
     public static Result<TProp> EnsureModified<TOther, TProp>(this Result<TOther> result, TProp currentValue, TProp newValue, 
-        [CallerArgumentExpression(nameof(currentValue))] string? propertyName = null) => 
-        result.Bind(_ => Evaluate(currentValue, newValue, propertyName ?? MissingPropertyName));
+        [CallerArgumentExpression(nameof(currentValue))] string? propertyName = null) 
+        where TProp : notnull where TOther : notnull => 
+        result.Bind(_ => Evaluate(currentValue, newValue, propertyName));
 
     /// <summary>
     /// Propagates the current result and verifies that a property value changed from the current value to the new value.
@@ -61,8 +58,9 @@ public static class EnsureModifiedExtensions
     /// <param name="propertyName">The property name used in validation messages. If not provided, the argument expression for currentValue is used.</param>
     /// <returns>A successful result containing the new property value when the input result is successful and the value is modified; otherwise, a failed result.</returns>
     public static Result<TProp> EnsureModified<TProp>(this Result result, TProp currentValue, TProp newValue,
-        [CallerArgumentExpression(nameof(currentValue))] string? propertyName = null) =>
-        result.Bind(() => Evaluate(currentValue, newValue, propertyName ?? MissingPropertyName));
+        [CallerArgumentExpression(nameof(currentValue))] string? propertyName = null)
+        where TProp : notnull =>
+        result.Bind(() => Evaluate(currentValue, newValue, propertyName));
 
     /// <summary>
     /// Propagates the current result and verifies that a property value changed from the current value to the new value.
@@ -76,8 +74,9 @@ public static class EnsureModifiedExtensions
     /// <param name="propertyName">The property name used in validation messages. If not provided, the argument expression for currentValue is used.</param>
     /// <returns>A successful result containing the new property value when the input result is successful and the value is modified; otherwise, a failed result.</returns>
     public static async Task<Result<TProp>> EnsureModified<TOther, TProp>(this Task<Result<TOther>> result, TProp currentValue, TProp newValue,
-        [CallerArgumentExpression(nameof(currentValue))] string? propertyName = null) =>
-        await result.Bind(_ => Evaluate(currentValue, newValue, propertyName ?? MissingPropertyName));
+        [CallerArgumentExpression(nameof(currentValue))] string? propertyName = null)
+        where TProp : notnull where TOther : notnull =>
+        await result.Bind(_ => Evaluate(currentValue, newValue, propertyName));
 
     /// <summary>
     /// Propagates the current result and verifies that a property value changed from the current value to the new value.
@@ -90,8 +89,9 @@ public static class EnsureModifiedExtensions
     /// <param name="propertyName">The property name used in validation messages. If not provided, the argument expression for currentValue is used.</param>
     /// <returns>A successful result containing the new property value when the input result is successful and the value is modified; otherwise, a failed result.</returns>
     public static async Task<Result<TProp>> EnsureModified<TProp>(this Task<Result> result, TProp currentValue, TProp newValue,
-        [CallerArgumentExpression(nameof(currentValue))] string? propertyName = null) =>
-        await result.Bind(() => Evaluate(currentValue, newValue, propertyName ?? MissingPropertyName));
+        [CallerArgumentExpression(nameof(currentValue))] string? propertyName = null)
+        where TProp : notnull =>
+        await result.Bind(() => Evaluate(currentValue, newValue, propertyName));
 
     /// <summary>
     /// Compares the current and proposed property values and produces a result indicating whether a change occurred.
@@ -101,8 +101,10 @@ public static class EnsureModifiedExtensions
     /// <param name="newValue">The proposed property value.</param>
     /// <param name="propertyName">The name of the property associated with the comparison.</param>
     /// <returns>A successful result containing <paramref name="newValue"/> when the values differ; otherwise an <see cref="UnmodifiedFailure"/> for the specified property.</returns>
-    private static Result<TProp> Evaluate<TProp>(TProp currentValue, TProp newValue, string propertyName)
+    private static Result<TProp> Evaluate<TProp>(TProp currentValue, TProp newValue, string? propertyName)
+        where TProp : notnull
     {
+        propertyName ??= "Property";
         return !EqualityComparer<TProp>.Default.Equals(currentValue, newValue)
             ? Result.Success(newValue)
             : new UnmodifiedFailure(propertyName);

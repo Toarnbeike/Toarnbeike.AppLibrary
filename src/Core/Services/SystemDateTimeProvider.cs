@@ -6,5 +6,6 @@
 public sealed class SystemDateTimeProvider : IDateTimeProvider
 {
     public DateTime UtcNow => DateTime.UtcNow;
-    DateTimeOffset IDateTimeProvider.Now => DateTimeOffset.Now;
+    public DateTimeOffset Now => DateTimeOffset.Now;
+    public DateOnly Today => DateOnly.FromDateTime(UtcNow);
 }

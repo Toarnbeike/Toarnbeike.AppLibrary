@@ -18,5 +18,5 @@ public interface IDateTimeProvider
     /// <summary>
     /// Gets the current date based in UTC.
     /// </summary>
-    DateOnly Today => DateOnly.FromDateTime(UtcNow);
+    DateOnly Today { get; }
 }

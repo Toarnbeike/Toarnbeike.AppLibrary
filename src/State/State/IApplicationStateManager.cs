@@ -1,6 +1,4 @@
-﻿using Toarnbeike.Results;
-
-namespace Toarnbeike.AppLibrary.State;
+﻿namespace Toarnbeike.AppLibrary.State;
 
 /// <summary>
 /// Manager for the application state, providing methods to load and save the state, as well as properties to check if the state is initialized or modified.

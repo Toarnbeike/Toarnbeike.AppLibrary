@@ -8,5 +8,9 @@ public enum TransitionType
 {
     Created,
     Modified,
-    Deleted
+    Deleted,
+    /// <summary>
+    /// Indicates that collection order has changed, but the entities themselves have not been modified.
+    /// </summary>
+    Reordered
 }

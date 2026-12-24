@@ -48,4 +48,12 @@ public sealed record Transition<TAggregate>(TransitionType Type, TAggregate Valu
     /// <returns>A new <see cref="Transition{TAggregate}"/> containing the existing events followed by the provided events.</returns>
     public Transition<TAggregate> AddEvents(IDomainEvent @event, params IDomainEvent[] additionalEvents) =>
         new(Type, Value, [.. Events, @event, .. additionalEvents]);
+
+    /// <summary>
+    /// Creates a transition that represents a change in collection order, but no further modifications.
+    /// </summary>
+    /// <param name="value">The aggregate state after the reordering.</param>
+    /// <returns>A new <see cref="Transition{TAggregate}"/> representing the reordered state.</returns>
+    public static Transition<TAggregate> Reordered(TAggregate value) => 
+        new(TransitionType.Reordered, value, []);
 }

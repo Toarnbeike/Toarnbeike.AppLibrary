@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<PackageId>Toarnbeike.AppLibrary.Persistence.Json</PackageId>
+		<!-- Version is managed centrally in Directory.build.props to keep versions in sync.-->
+		<Description>JSON zip persistence for the Toarnbeike.AppLibrary</Description>
+		<PackageTags>Toarnbeike AppLibrary Json Persistence Zip Serialization</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Persistence\Persistence.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="../../README.md" Pack="true" PackagePath="" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Persistence.Json.Tests" />
+	</ItemGroup>
+
+</Project>
