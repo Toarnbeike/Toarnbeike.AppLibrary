@@ -1,6 +1,9 @@
 # Toarnbeike.AppLibrary
 Library project to ease development of applications with immutable domains and vertical slice architecture
 
+For developer-oriented use cases, flows, and known limitations, see the
+[functional documentation](docs/functional/README.md).
+
 - `Core` library with:
 	- Extensions for DateTime, Linq and formatting Type Names.
 	- Application services `IDateTimeProvider` and `ICurrentUserProvider` with default implementations and default DI registration call.
