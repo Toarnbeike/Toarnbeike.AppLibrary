@@ -271,18 +271,65 @@ types and migration steps while supporting old files.
 [registry builder](../../src/Persistence/DependencyInjection/SnapshotRegistryBuilder.cs),
 [JSON snapshot store](../../src/Persistence.Json/Persistence/JsonZipSnapshotStore.cs).
 
-## UC-09: Prepare letters and labels
+## UC-09: Generate letters, invoices and labels
 
-**Goal:** Represent data for printed correspondence or labels.
+**Goal:** Generate PDF files for printed correspondence, invoices or labels
+without coupling the consuming application to QuestPDF.
 
-**Current behavior:** The Documents project contains public letter and invoice
-context types, letter sections, label data and layout configuration. It also
-contains QuestPDF implementations that compose a letter or a grid of labels.
-However, the concrete document classes are internal and no public creation or
-export API is present, so an external web application cannot currently use them
-directly as a complete PDF-generation feature.
+**Current behavior:** The application depends on `IDocumentGenerator`. Its
+`PrintLabels`, `PrintLetter` and `PrintInvoice` methods accept public request
+DTOs and asynchronously write PDF files. Each operation receives the complete
+output path and returns a `Result<FileInfo>`. `PrintLetter` combines reusable
+`LetterContent` with one `ReceiverData`; `PrintLetters` reuses the same content
+with a list of receivers. Invoice methods use `InvoiceContent` with one
+`InvoiceReceiverData` or a list. Each batch creates one combined PDF.
+QuestPDF-specific interfaces and compositors remain internal.
 
-**Source:** [letter contexts and document](../../src/Documents/Letters/LetterDocument.cs),
-[label document](../../src/Documents/Labels/LabelDocument.cs),
-[document configuration](../../src/Documents/Documents/DocumentConfiguration.cs).
-See [unfinished work](unfinished.md#public-document-generation).
+Invalid request or configuration input is returned as an `ExceptionFailure`.
+Rendering and file-system failures are returned as a `SystemFailure`.
+Cancellation remains an `OperationCanceledException` so callers can stop an
+operation using the supplied cancellation token. Document sizes are validated
+as positive values, margins may not be negative or consume the complete page,
+and font sizes must be positive. Label rows and columns must also be positive.
+
+Shared correspondence information is stored in `CorrespondenceData`.
+`LetterContent` combines it with reusable body text and configuration.
+`InvoiceContent` stores the text before and after the invoice table plus the
+total description and configuration. The generic salutation belongs to
+`CorrespondenceData`, while the receiver-specific address and greeting belong to
+`ReceiverData`. `InvoiceReceiverData` adds the receiver's invoice lines.
+Consequently, batch generation does not duplicate the sender, dates, salutation,
+content or layout.
+
+`AddQuestPdfPrinting` registers the internal QuestPDF implementation with the
+dependency injection container. The application selects the applicable QuestPDF
+license through the library-defined
+`QuestPdfLicense` value, so no QuestPDF type is needed in the public contract;
+it remains responsible for selecting a license under which it may use QuestPDF.
+Further delivery of the created file is host-specific.
+
+```csharp
+services.AddQuestPdfPrinting(QuestPdfLicense.Community);
+
+IDocumentGenerator documents = serviceProvider.GetRequiredService<IDocumentGenerator>();
+Result<FileInfo> letter = await documents.PrintLetter(
+    letterContent,
+    receiver,
+    "/downloads/letter.pdf");
+
+Result<FileInfo> letters = await documents.PrintLetters(
+    letterContent,
+    [firstReceiver, secondReceiver],
+    "/downloads/letters.pdf");
+
+Result<FileInfo> invoice = await documents.PrintInvoice(
+    invoiceContent,
+    invoiceReceiver,
+    "/downloads/invoice.pdf");
+```
+
+**Source:** [public generator interface](../../src/Documents/Documents/IDocumentGenerator.cs),
+[QuestPDF implementation](../../src/Documents/Documents/QuestPdfDocumentGenerator.cs),
+[letter DTOs](../../src/Documents/Letters/LetterContent.cs),
+[invoice DTOs](../../src/Documents/Invoices/InvoiceContent.cs),
+[label DTO](../../src/Documents/Labels/LabelDocumentData.cs).

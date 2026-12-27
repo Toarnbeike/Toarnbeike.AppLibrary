@@ -1,71 +1,64 @@
 ﻿using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 using Toarnbeike.AppLibrary.Documents;
+using Toarnbeike.AppLibrary.Invoices;
 using Toarnbeike.AppLibrary.Letters.LetterSections;
 
 namespace Toarnbeike.AppLibrary.Letters;
 
-public interface ILetterContext
+internal interface ILetterContext
 {
-    ILetterSection[] Sections { get; }
+    IReadOnlyList<ILetterSection> Sections { get; }
 }
 
-public abstract record LetterContextBase(
-    string Title,
-    AddresseeData Addressee,
-    string SendPlace,
-    DateOnly SendDate,
-    string Salutation,
-    string[] Content,
-    string Greeting,
-    SenderData Sender) : ILetterContext
+internal sealed class LetterContext(LetterContent content, ReceiverData receiver) : ILetterContext
 {
-    public ILetterSection[] Sections => [
-        new TitleSection(Title),
-        new AddresseeSection(Addressee),
-        new RightAlignedAlineaSection($"{SendPlace}, {SendDate:dd.MM.yyyy}"),
-        new AlineaSection(Salutation),
-        new AlineaSection(Content),
-        new AlineaSection(Greeting),
-        new SenderSection(Sender)
-        ];
+    public IReadOnlyList<ILetterSection> Sections =>
+    [
+        .. CreateCommonSections(content.Information, receiver),
+        new AlineaSection(content.Content.ToArray()),
+        new AlineaSection(content.Information.Salutation),
+        new SenderSection(content.Information.Sender)
+    ];
+
+    internal static ILetterSection[] CreateCommonSections(
+        CorrespondenceData information,
+        ReceiverData receiver) =>
+    [
+        new TitleSection(information.Title),
+        new AddresseeSection(receiver.Addressee),
+        new RightAlignedAlineaSection($"{information.SendPlace}, {information.SendDate:dd.MM.yyyy}"),
+        new AlineaSection(receiver.Greeting)
+    ];
 }
 
-public abstract record InvoiceContextBase(
-    string Title,
-    AddresseeData Addressee,
-    string SendPlace,
-    DateOnly SendDate,
-    string Salutation,
-    string[] ContentBeforeInvoiceTable,
-    InvoiceLine[] InvoiceLines,
-    string[] ContentAfterInvoiceTable,
-    string Greeting,
-    SenderData Sender) : ILetterContext
+internal sealed class InvoiceContext(
+    InvoiceContent content,
+    InvoiceReceiverData receiver) : ILetterContext
 {
-    public ILetterSection[] Sections => [
-        new TitleSection(Title),
-        new AddresseeSection(Addressee),
-        new RightAlignedAlineaSection($"{SendPlace}, {SendDate:dd.MM.yyyy}"),
-        new AlineaSection(Salutation),
-        new AlineaSection(ContentBeforeInvoiceTable),
-        new InvoiceSection(InvoiceLines),
-        new AlineaSection(ContentAfterInvoiceTable),
-        new AlineaSection(Greeting),
-        new SenderSection(Sender)
-        ];
+    public IReadOnlyList<ILetterSection> Sections =>
+    [
+        .. LetterContext.CreateCommonSections(content.Information, receiver),
+        new AlineaSection(content.ContentBeforeInvoiceTable.ToArray()),
+        new InvoiceSection(receiver.InvoiceLines.ToArray(), content.TotalDescription),
+        new AlineaSection(content.ContentAfterInvoiceTable.ToArray()),
+        new AlineaSection(content.Information.Salutation),
+        new SenderSection(content.Information.Sender)
+    ];
 }
 
-internal class LetterDocument(ILetterContext context, DocumentConfiguration? configuration = null) 
+internal sealed class LetterDocument(
+    ILetterContext context,
+    DocumentConfiguration? configuration = null)
     : DocumentBase(configuration ?? DocumentConfiguration.Default)
 {
     protected override void ComposeContent(IContainer container)
     {
         container.Column(column =>
         {
-            foreach (var briefSection in context.Sections)
+            foreach (var section in context.Sections)
             {
-                column.Item().Component(briefSection);
+                column.Item().Component(section);
             }
         });
     }

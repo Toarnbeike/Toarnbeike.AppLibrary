@@ -81,16 +81,6 @@ the stored audited value should not assume the returned value contains those
 updates. See [state manager](../../src/State/State/ApplicationStateManager.cs)
 and [unit of work](../../src/State/UoW/UnitOfWork.cs).
 
-## Public document generation
-
-The letter and label implementations exist but are internal, with no public
-factory or export entry point in the Documents project. Public context and
-configuration types alone do not provide an external consumer with a complete
-PDF generation flow. QuestPDF licensing and host-specific delivery of generated
-files also remain the application's responsibility once an integration exists.
-See [letter document](../../src/Documents/Letters/LetterDocument.cs) and
-[label document](../../src/Documents/Labels/LabelDocument.cs).
-
 ## Web application and examples
 
 The library does not implement web routing, UI, authentication, authorization,

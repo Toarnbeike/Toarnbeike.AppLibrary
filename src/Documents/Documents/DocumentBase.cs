@@ -18,7 +18,7 @@ internal abstract class DocumentBase(DocumentConfiguration configuration) : IDoc
         container
             .Page(page =>
             {
-                page.Size(configuration.Size.Height, configuration.Size.Width, Unit.Millimetre);
+                page.Size(configuration.Size.Width, configuration.Size.Height, Unit.Millimetre);
 
                 page.MarginTop(configuration.Margin.Top, Unit.Millimetre);
                 page.MarginRight(configuration.Margin.Right, Unit.Millimetre);

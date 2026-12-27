@@ -1,6 +1,7 @@
 ﻿using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using Toarnbeike.AppLibrary.Invoices;
 
 namespace Toarnbeike.AppLibrary.Letters.LetterSections;
 

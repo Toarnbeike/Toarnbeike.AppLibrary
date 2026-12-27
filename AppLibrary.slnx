@@ -16,6 +16,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Core.Tests/Core.Tests.csproj" />
+    <Project Path="tests/Documents.Tests/Documents.Tests.csproj" />
     <Project Path="tests/Entities.Tests/Entities.Tests.csproj" />
     <Project Path="tests/JsonPersistence.Tests/JsonPersistence.Tests.csproj" />
     <Project Path="tests/State.Tests/State.Tests.csproj" />
