@@ -28,6 +28,7 @@ internal abstract class DocumentBase(DocumentConfiguration configuration) : IDoc
                 page.DefaultTextStyle(style => style.FontSize(configuration.FontSize));
 
                 page.Content().Element(ComposeContent);
+                page.Footer().Element(ComposeFooter);
             });
     }
 
@@ -36,4 +37,11 @@ internal abstract class DocumentBase(DocumentConfiguration configuration) : IDoc
     /// </summary>
     /// <param name="container">The document container used for defining content via the FluentAPI.</param>
     protected abstract void ComposeContent(IContainer container);
+
+    /// <summary>
+    /// Configures footer content for documents that need one.
+    /// </summary>
+    protected virtual void ComposeFooter(IContainer container)
+    {
+    }
 }

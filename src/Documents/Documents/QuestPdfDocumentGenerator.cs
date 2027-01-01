@@ -3,7 +3,9 @@ using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 using Toarnbeike.AppLibrary.Invoices;
 using Toarnbeike.AppLibrary.Labels;
+using Toarnbeike.AppLibrary.Lists;
 using Toarnbeike.AppLibrary.Letters;
+using Toarnbeike.AppLibrary.Services;
 using Toarnbeike.Results;
 
 namespace Toarnbeike.AppLibrary.Documents;
@@ -24,12 +26,23 @@ public enum QuestPdfLicense
 /// </summary>
 internal sealed class QuestPdfDocumentGenerator : IDocumentGenerator
 {
+    private readonly IDateTimeProvider _dateTimeProvider;
+
     /// <summary>
     /// Creates a generator for the QuestPDF license used by the host application.
     /// </summary>
-    internal QuestPdfDocumentGenerator(QuestPdfLicense license)
+    internal QuestPdfDocumentGenerator(
+        QuestPdfLicense license,
+        IDateTimeProvider dateTimeProvider)
     {
-        Settings.License = license switch
+        this._dateTimeProvider = dateTimeProvider
+            ?? throw new ArgumentNullException(nameof(dateTimeProvider));
+
+        Settings.License = GetLicenseType(license);
+    }
+
+    internal static LicenseType GetLicenseType(QuestPdfLicense license) =>
+        license switch
         {
             QuestPdfLicense.Evaluation => LicenseType.Evaluation,
             QuestPdfLicense.Community => LicenseType.Community,
@@ -37,7 +50,24 @@ internal sealed class QuestPdfDocumentGenerator : IDocumentGenerator
             QuestPdfLicense.Enterprise => LicenseType.Enterprise,
             _ => throw new ArgumentOutOfRangeException(nameof(license), license, "Unknown QuestPDF license.")
         };
-    }
+
+    /// <inheritdoc />
+    public Task<Result<FileInfo>> PrintList<T>(
+        ListDocumentData<T> data,
+        string fullPath,
+        CancellationToken cancellationToken = default) =>
+        GenerateFile(
+            () =>
+            {
+                ArgumentNullException.ThrowIfNull(data);
+                ArgumentNullException.ThrowIfNull(data.Items);
+                ArgumentNullException.ThrowIfNull(data.Columns);
+                ValidateConfiguration(data.Configuration);
+                ValidateListColumns(data);
+                return new ListDocument<T>(data, _dateTimeProvider.Today);
+            },
+            fullPath,
+            cancellationToken);
 
     /// <inheritdoc />
     public Task<Result<FileInfo>> PrintLabels(
@@ -256,6 +286,43 @@ internal sealed class QuestPdfDocumentGenerator : IDocumentGenerator
             throw new ArgumentException(
                 "Label rows and columns must be greater than zero.",
                 nameof(configuration));
+        }
+    }
+
+    internal static void ValidateListColumns<T>(ListDocumentData<T> data)
+    {
+        if (data.Columns.Count == 0)
+        {
+            throw new ArgumentException(
+                "At least one list column is required.",
+                nameof(data));
+        }
+
+        foreach (var column in data.Columns)
+        {
+            ArgumentNullException.ThrowIfNull(column);
+
+            if (!float.IsFinite(column.WidthMillimetres)
+                || column.WidthMillimetres <= 0)
+            {
+                throw new ArgumentException(
+                    "List column widths must be greater than zero.",
+                    nameof(data));
+            }
+
+            ArgumentNullException.ThrowIfNull(column.ValueSelector);
+        }
+
+        var availableWidth = data.Configuration.Size.Width
+            - data.Configuration.Margin.Left
+            - data.Configuration.Margin.Right;
+        var totalWidth = data.Columns.Sum(column => column.WidthMillimetres);
+
+        if (totalWidth > availableWidth)
+        {
+            throw new ArgumentException(
+                $"List column widths ({totalWidth} mm) exceed the available width ({availableWidth} mm).",
+                nameof(data));
         }
     }
 

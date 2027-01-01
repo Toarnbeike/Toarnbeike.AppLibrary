@@ -35,7 +35,7 @@ flowchart LR
     Domain --> State
     State --> Store[Snapshot store abstraction]
     Store -. integration incomplete .-> Json[JSON ZIP implementation]
-    Web --> Docs[Documents: letters, invoices and labels]
+    Web --> Docs[Documents: letters, invoices, labels and lists]
 ```
 
 ## Use-case index
@@ -50,4 +50,4 @@ flowchart LR
 | Undo or redo changes | [UC-06: Navigate change history](use-cases.md#uc-06-navigate-change-history) |
 | Save and restore state | [UC-07: Persist and restore snapshots](use-cases.md#uc-07-persist-and-restore-snapshots) |
 | Evolve saved data | [UC-08: Migrate snapshot versions](use-cases.md#uc-08-migrate-snapshot-versions) |
-| Produce documents | [UC-09: Generate letters, invoices and labels](use-cases.md#uc-09-generate-letters-invoices-and-labels) |
+| Produce documents | [UC-09: Generate letters, invoices, labels and lists](use-cases.md#uc-09-generate-letters-invoices-labels-and-lists) |

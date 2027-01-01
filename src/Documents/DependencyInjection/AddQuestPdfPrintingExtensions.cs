@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Toarnbeike.AppLibrary.Documents;
+using Toarnbeike.AppLibrary.Services;
 
 namespace Toarnbeike.AppLibrary.DependencyInjection;
 
@@ -16,7 +18,12 @@ public static class AddQuestPdfPrintingExtensions
         QuestPdfLicense license)
     {
         ArgumentNullException.ThrowIfNull(services);
-        return services.AddSingleton<IDocumentGenerator>(
-            new QuestPdfDocumentGenerator(license));
+        QuestPdfDocumentGenerator.GetLicenseType(license);
+        services.TryAddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+        services.AddSingleton<IDocumentGenerator>(serviceProvider =>
+            new QuestPdfDocumentGenerator(
+                license,
+                serviceProvider.GetRequiredService<IDateTimeProvider>()));
+        return services;
     }
 }

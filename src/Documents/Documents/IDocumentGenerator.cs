@@ -1,5 +1,6 @@
 ﻿using Toarnbeike.AppLibrary.Labels;
 using Toarnbeike.AppLibrary.Invoices;
+using Toarnbeike.AppLibrary.Lists;
 using Toarnbeike.AppLibrary.Letters;
 using Toarnbeike.Results;
 
@@ -10,6 +11,14 @@ namespace Toarnbeike.AppLibrary.Documents;
 /// </summary>
 public interface IDocumentGenerator
 {
+    /// <summary>
+    /// Generates one PDF containing a dynamic table.
+    /// </summary>
+    Task<Result<FileInfo>> PrintList<T>(
+        ListDocumentData<T> data,
+        string fullPath,
+        CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Generates one PDF containing the requested labels.
     /// </summary>

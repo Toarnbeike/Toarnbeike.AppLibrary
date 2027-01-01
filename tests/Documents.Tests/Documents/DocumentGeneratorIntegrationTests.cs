@@ -6,22 +6,26 @@ using Toarnbeike.AppLibrary.DependencyInjection;
 using Toarnbeike.AppLibrary.Documents;
 using Toarnbeike.AppLibrary.Invoices;
 using Toarnbeike.AppLibrary.Labels;
+using Toarnbeike.AppLibrary.Lists;
 using Toarnbeike.AppLibrary.Letters;
 using Toarnbeike.AppLibrary.Letters.LetterSections;
+using Toarnbeike.AppLibrary.Services;
 using Toarnbeike.Results;
 
 namespace Toarnbeike.AppLibrary.Documents;
 
-public class DocumentGeneratorIntegrationTests
+public partial class DocumentGeneratorIntegrationTests
 {
-    private readonly IDocumentGenerator generator =
-        new QuestPdfDocumentGenerator(QuestPdfLicense.Community);
+    private readonly IDocumentGenerator _generator =
+        new QuestPdfDocumentGenerator(
+            QuestPdfLicense.Community,
+            new FixedDateTimeProvider());
 
     [Test]
     public async Task PrintLabels_GeneratesPdf()
     {
         var file = CreateOutputFile();
-        var result = await generator.PrintLabels(new LabelDocumentData(
+        var result = await _generator.PrintLabels(new LabelDocumentData(
         [
             new LabelData("Ada Lovelace", "St. James's Square 1"),
             new LabelData("Grace Hopper", "Arlington Boulevard 2")
@@ -35,7 +39,7 @@ public class DocumentGeneratorIntegrationTests
     public async Task PrintLetter_GeneratesPdf()
     {
         var file = CreateOutputFile();
-        var result = await generator.PrintLetter(
+        var result = await _generator.PrintLetter(
             CreateContent("Letter title"),
             CreateReceiver(),
             file.FullName);
@@ -48,7 +52,7 @@ public class DocumentGeneratorIntegrationTests
     public async Task PrintInvoice_GeneratesPdf()
     {
         var file = CreateOutputFile();
-        var result = await generator.PrintInvoice(
+        var result = await _generator.PrintInvoice(
             CreateInvoiceContent("Invoice title"),
             CreateInvoiceReceiver(),
             file.FullName);
@@ -68,14 +72,14 @@ public class DocumentGeneratorIntegrationTests
         var content = CreateContent("Batch letter");
         var singleFiles = new[] { CreateOutputFile(), CreateOutputFile() };
         var expectedPageCount = AssertPdfFile(
-                await generator.PrintLetter(content, receivers[0], singleFiles[0].FullName),
+                await _generator.PrintLetter(content, receivers[0], singleFiles[0].FullName),
                 singleFiles[0])
             + AssertPdfFile(
-                await generator.PrintLetter(content, receivers[1], singleFiles[1].FullName),
+                await _generator.PrintLetter(content, receivers[1], singleFiles[1].FullName),
                 singleFiles[1]);
 
         var file = CreateOutputFile();
-        var result = await generator.PrintLetters(content, receivers, file.FullName);
+        var result = await _generator.PrintLetters(content, receivers, file.FullName);
 
         AssertPdfFile(result, file, expectedPageCount);
     }
@@ -91,16 +95,63 @@ public class DocumentGeneratorIntegrationTests
         var content = CreateInvoiceContent("Batch invoice");
         var singleFiles = new[] { CreateOutputFile(), CreateOutputFile() };
         var expectedPageCount = AssertPdfFile(
-                await generator.PrintInvoice(content, receivers[0], singleFiles[0].FullName),
+                await _generator.PrintInvoice(content, receivers[0], singleFiles[0].FullName),
                 singleFiles[0])
             + AssertPdfFile(
-                await generator.PrintInvoice(content, receivers[1], singleFiles[1].FullName),
+                await _generator.PrintInvoice(content, receivers[1], singleFiles[1].FullName),
                 singleFiles[1]);
 
         var file = CreateOutputFile();
-        var result = await generator.PrintInvoices(content, receivers, file.FullName);
+        var result = await _generator.PrintInvoices(content, receivers, file.FullName);
 
         AssertPdfFile(result, file, expectedPageCount);
+    }
+
+    [Test]
+    public async Task PrintList_EmptyItems_GeneratesPdf()
+    {
+        var file = CreateOutputFile();
+        var data = new ListDocumentData<ListItem>(
+            "Empty list",
+            [],
+            [new ListColumn<ListItem>("Name", 80, item => item.Name)]);
+
+        var result = await _generator.PrintList(data, file.FullName);
+
+        AssertPdfFile(result, file, 1);
+        AssertA4Portrait(file);
+    }
+
+    [Test]
+    public async Task PrintList_ManyItems_GeneratesMultiPagePdf()
+    {
+        var file = CreateOutputFile();
+        var selectorCalls = 0;
+        var items = Enumerable.Range(1, 250)
+            .Select(index => new ListItem(
+                $"Item {index}",
+                $"Description {index} with enough text to wrap and increase the row height."))
+            .ToArray();
+        var data = new ListDocumentData<ListItem>(
+            "Generated list",
+            items,
+            [
+                new ListColumn<ListItem>(
+                    "Name",
+                    35,
+                    item =>
+                    {
+                        selectorCalls++;
+                        return item.Name;
+                    }),
+                new ListColumn<ListItem>("Description", 80, item => item.Description)
+            ]);
+
+        var result = await _generator.PrintList(data, file.FullName);
+
+        AssertPdfFile(result, file).ShouldBeGreaterThan(1);
+        selectorCalls.ShouldBe(items.Length);
+        AssertA4Portrait(file);
     }
 
     [Test]
@@ -120,7 +171,7 @@ public class DocumentGeneratorIntegrationTests
     [Test]
     public async Task PrintLetter_InvalidPath_ReturnsExceptionFailure()
     {
-        var result = await generator.PrintLetter(
+        var result = await _generator.PrintLetter(
             CreateContent("Letter title"),
             CreateReceiver(),
             "relative.pdf");
@@ -136,7 +187,7 @@ public class DocumentGeneratorIntegrationTests
     [Test]
     public async Task PrintLetter_UnwritablePath_ReturnsSystemFailure()
     {
-        var result = await generator.PrintLetter(
+        var result = await _generator.PrintLetter(
             CreateContent("Letter title"),
             CreateReceiver(),
             Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "letter.pdf"));
@@ -155,13 +206,13 @@ public class DocumentGeneratorIntegrationTests
         var file = CreateOutputFile();
         await File.WriteAllTextAsync(file.FullName, "old content");
 
-        var result = await generator.PrintLetter(
+        var result = await _generator.PrintLetter(
             CreateContent("Letter title"),
             CreateReceiver(),
             file.FullName);
 
         AssertPdfFile(result, file);
-        File.ReadAllBytes(file.FullName).ShouldNotBe(Encoding.UTF8.GetBytes("old content"));
+        (await File.ReadAllBytesAsync(file.FullName)).ShouldNotBe(Encoding.UTF8.GetBytes("old content"));
     }
 
     [Test]
@@ -174,6 +225,20 @@ public class DocumentGeneratorIntegrationTests
         using var provider = services.BuildServiceProvider();
         provider.GetRequiredService<IDocumentGenerator>()
             .ShouldBeOfType<QuestPdfDocumentGenerator>();
+    }
+
+    [Test]
+    public void AddQuestPdfPrinting_PreservesRegisteredDateTimeProvider()
+    {
+        var services = new ServiceCollection();
+        var dateTimeProvider = new FixedDateTimeProvider();
+        services.AddSingleton<IDateTimeProvider>(dateTimeProvider);
+
+        services.AddQuestPdfPrinting(QuestPdfLicense.Community);
+
+        using var provider = services.BuildServiceProvider();
+        provider.GetRequiredService<IDateTimeProvider>()
+            .ShouldBeSameAs(dateTimeProvider);
     }
 
     private static LetterContent CreateContent(string title) =>
@@ -233,9 +298,7 @@ public class DocumentGeneratorIntegrationTests
         pdf.Length.ShouldBeGreaterThan(0);
         Encoding.ASCII.GetString(pdf, 0, 5).ShouldBe("%PDF-");
 
-        var pageCount = Regex.Matches(
-            Encoding.ASCII.GetString(pdf),
-            @"/Type\s*/Page(?!s)\b").Count;
+        var pageCount = PageCountRegex.Count(Encoding.ASCII.GetString(pdf));
 
         if (expectedPageCount is not null)
         {
@@ -252,12 +315,19 @@ public class DocumentGeneratorIntegrationTests
         return new FileInfo(Path.Combine(directory.FullName, $"{Guid.NewGuid()}.pdf"));
     }
 
+    private sealed record ListItem(string Name, string Description);
+
+    internal sealed class FixedDateTimeProvider : IDateTimeProvider
+    {
+        public DateTime UtcNow => new(2026, 12, 27, 12, 0, 0, DateTimeKind.Utc);
+        public DateTimeOffset Now => new(UtcNow);
+        public DateOnly Today => new(2026, 12, 27);
+    }
+
     private static void AssertA4Portrait(FileInfo file)
     {
         var pdf = Encoding.ASCII.GetString(File.ReadAllBytes(file.FullName));
-        var match = Regex.Match(
-            pdf,
-            @"/MediaBox\s*\[\s*0(?:\.0+)?\s+0(?:\.0+)?\s+([0-9.]+)\s+([0-9.]+)\s*\]");
+        var match = PageSizeRegex.Match(pdf);
 
         match.Success.ShouldBeTrue("The PDF page dictionary must contain a MediaBox.");
 
@@ -321,4 +391,10 @@ public class DocumentGeneratorIntegrationTests
             }
         }
     }
+
+    [GeneratedRegex(@"/Type\s*/Page(?!s)\b")]
+    private static partial Regex PageCountRegex { get; }
+
+    [GeneratedRegex(@"/MediaBox\s*\[\s*0(?:\.0+)?\s+0(?:\.0+)?\s+([0-9.]+)\s+([0-9.]+)\s*\]")]
+    private static partial Regex PageSizeRegex { get; }
 }

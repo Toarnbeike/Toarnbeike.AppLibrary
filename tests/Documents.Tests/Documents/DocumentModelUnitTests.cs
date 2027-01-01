@@ -1,5 +1,6 @@
 ﻿using Toarnbeike.AppLibrary.Invoices;
 using Toarnbeike.AppLibrary.Labels;
+using Toarnbeike.AppLibrary.Lists;
 using Toarnbeike.AppLibrary.Letters;
 using Toarnbeike.AppLibrary.Letters.LetterSections;
 
@@ -7,6 +8,120 @@ namespace Toarnbeike.AppLibrary.Documents;
 
 public class DocumentModelUnitTests
 {
+    [Test]
+    public void LetterFactories_CreateContentAndReceiver()
+    {
+        var information = CreateCorrespondenceData();
+        var addressee = CreateAddressee();
+
+        var content = Letter.Content(information, ["Paragraph"]);
+        var receiver = Letter.Receiver(addressee, "Dear receiver,");
+
+        content.Information.ShouldBeSameAs(information);
+        content.Content.ShouldHaveSingleItem().ShouldBe("Paragraph");
+        receiver.Addressee.ShouldBeSameAs(addressee);
+        receiver.Greeting.ShouldBe("Dear receiver,");
+    }
+
+    [Test]
+    public void LetterFactory_WithConfiguration_UsesConfiguration()
+    {
+        var configuration = DocumentConfiguration.Default with { FontSize = 14 };
+
+        var content = Letter.Content(
+            CreateCorrespondenceData(),
+            ["Paragraph"],
+            configuration);
+
+        content.Configuration.ShouldBeSameAs(configuration);
+    }
+
+    [Test]
+    public void InvoiceFactories_CreateContentReceiverAndLine()
+    {
+        var information = CreateCorrespondenceData();
+        var addressee = CreateAddressee();
+
+        var content = Invoice.Content(
+            information,
+            ["Before"],
+            ["After"],
+            "Grand total");
+        var line = Invoice.Line("Service", 125m);
+        var receiver = Invoice.Receiver(
+            addressee,
+            "Dear receiver,",
+            [line]);
+
+        content.Information.ShouldBeSameAs(information);
+        content.TotalDescription.ShouldBe("Grand total");
+        receiver.Addressee.ShouldBeSameAs(addressee);
+        receiver.InvoiceLines.ShouldHaveSingleItem().ShouldBeSameAs(line);
+    }
+
+    [Test]
+    public void InvoiceFactory_WithConfiguration_UsesConfiguration()
+    {
+        var configuration = DocumentConfiguration.Default with { FontSize = 13 };
+
+        var content = Invoice.Content(
+            CreateCorrespondenceData(),
+            ["Before"],
+            ["After"],
+            "Total",
+            configuration);
+
+        content.Configuration.ShouldBeSameAs(configuration);
+    }
+
+    [Test]
+    public void ListFactories_CreateDataAndColumnWithInferredItemType()
+    {
+        ListRow[] items = [new("Name")];
+        var column = ListFactory.Column<ListRow>(
+            "Name",
+            40,
+            item => item.Name);
+
+        var data = ListFactory.Create("Rows", items, [column]);
+
+        data.Title.ShouldBe("Rows");
+        data.Items.ShouldBeSameAs(items);
+        data.Columns.ShouldHaveSingleItem().ShouldBeSameAs(column);
+        column.ValueSelector(items[0]).ShouldBe("Name");
+    }
+
+    [Test]
+    public void ListFactory_WithConfiguration_UsesConfiguration()
+    {
+        ListRow[] items = [new("Name")];
+        var columns = new[]
+        {
+            ListFactory.Column<ListRow>("Name", 40, item => item.Name)
+        };
+        var configuration = DocumentConfiguration.Default with
+        {
+            Size = DocumentSize.A4_Landscape
+        };
+
+        var data = ListFactory.Create("Rows", items, columns, configuration);
+
+        data.Configuration.ShouldBeSameAs(configuration);
+    }
+
+    [Test]
+    public void ListFactory_WithLandscapeConfiguration_UsesLandscapeConfiguration()
+    {
+        ListRow[] items = [new("Name")];
+        var columns = new[]
+        {
+            ListFactory.Column<ListRow>("Name", 40, item => item.Name)
+        };
+        var data = ListFactory.CreateLandscape("Rows", items, columns);
+
+        data.Configuration.Size.ShouldBe(DocumentSize.A4_Landscape);
+    }
+
     [Test]
     public void LabelDocumentConfiguration_DefaultValues_CalculateDimensions()
     {
@@ -219,4 +334,6 @@ public class DocumentModelUnitTests
 
     private static AddresseeData CreateAddressee() =>
         new("Receiver", "Street 2", "2000 BB", "City");
+
+    private sealed record ListRow(string Name);
 }

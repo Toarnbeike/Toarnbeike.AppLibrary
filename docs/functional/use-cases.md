@@ -271,9 +271,9 @@ types and migration steps while supporting old files.
 [registry builder](../../src/Persistence/DependencyInjection/SnapshotRegistryBuilder.cs),
 [JSON snapshot store](../../src/Persistence.Json/Persistence/JsonZipSnapshotStore.cs).
 
-## UC-09: Generate letters, invoices and labels
+## UC-09: Generate letters, invoices, labels and lists
 
-**Goal:** Generate PDF files for printed correspondence, invoices or labels
+**Goal:** Generate PDF files for printed correspondence, invoices, labels or lists
 without coupling the consuming application to QuestPDF.
 
 **Current behavior:** The application depends on `IDocumentGenerator`. Its
@@ -285,12 +285,24 @@ with a list of receivers. Invoice methods use `InvoiceContent` with one
 `InvoiceReceiverData` or a list. Each batch creates one combined PDF.
 QuestPDF-specific interfaces and compositors remain internal.
 
+`PrintList<T>` accepts a `ListDocumentData<T>` containing a title, typed items,
+and fixed-width `ListColumn<T>` definitions. Each column supplies its title,
+width in millimetres, and `Func<T, string>` value selector. The selector owns
+all value formatting. The first page shows the title and generation date
+inline. The column header repeats on following pages, while the document title
+does not. Cell text wraps and rows remain together when possible. The footer
+shows the generation date at the left and `Pagina {current} van {total}` at the
+right. An empty item list still produces a valid document with the title and
+column header.
+
 Invalid request or configuration input is returned as an `ExceptionFailure`.
 Rendering and file-system failures are returned as a `SystemFailure`.
 Cancellation remains an `OperationCanceledException` so callers can stop an
 operation using the supplied cancellation token. Document sizes are validated
 as positive values, margins may not be negative or consume the complete page,
 and font sizes must be positive. Label rows and columns must also be positive.
+List column widths must be positive, at least one column is required, and their
+combined width must fit inside the configured page width minus margins.
 
 Shared correspondence information is stored in `CorrespondenceData`.
 `LetterContent` combines it with reusable body text and configuration.
@@ -307,14 +319,26 @@ license through the library-defined
 `QuestPdfLicense` value, so no QuestPDF type is needed in the public contract;
 it remains responsible for selecting a license under which it may use QuestPDF.
 Further delivery of the created file is host-specific.
+The list generation date is obtained once per document from `IDateTimeProvider`;
+`AddQuestPdfPrinting` registers the existing system provider unless the
+application supplied an alternative.
 
 ```csharp
 services.AddQuestPdfPrinting(QuestPdfLicense.Community);
 
 IDocumentGenerator documents = serviceProvider.GetRequiredService<IDocumentGenerator>();
+var correspondence = new CorrespondenceData(
+    "Welcome",
+    "Amsterdam",
+    new DateOnly(2026, 12, 27),
+    "Kind regards,",
+    sender);
+
 Result<FileInfo> letter = await documents.PrintLetter(
-    letterContent,
-    receiver,
+    Letter.Content(
+        correspondence,
+        ["First paragraph.", "Second paragraph."]),
+    Letter.Receiver(addressee, "Dear reader,"),
     "/downloads/letter.pdf");
 
 Result<FileInfo> letters = await documents.PrintLetters(
@@ -323,13 +347,36 @@ Result<FileInfo> letters = await documents.PrintLetters(
     "/downloads/letters.pdf");
 
 Result<FileInfo> invoice = await documents.PrintInvoice(
-    invoiceContent,
-    invoiceReceiver,
+    Invoice.Content(
+        correspondence,
+        ["Invoice details:"],
+        ["Please pay within 30 days."]),
+    Invoice.Receiver(
+        addressee,
+        "Dear reader,",
+        [Invoice.Line("Consulting", 125m)]),
     "/downloads/invoice.pdf");
+
+Result<FileInfo> list = await documents.PrintList(
+    ListFactory.Create(
+        "Customers",
+        customers,
+        [
+            ListFactory.Column<Customer>(
+                "Name",
+                45,
+                customer => customer.Name),
+            ListFactory.Column<Customer>(
+                "City",
+                35,
+                customer => customer.City)
+        ]),
+    "/downloads/customers.pdf");
 ```
 
 **Source:** [public generator interface](../../src/Documents/Documents/IDocumentGenerator.cs),
 [QuestPDF implementation](../../src/Documents/Documents/QuestPdfDocumentGenerator.cs),
 [letter DTOs](../../src/Documents/Letters/LetterContent.cs),
 [invoice DTOs](../../src/Documents/Invoices/InvoiceContent.cs),
-[label DTO](../../src/Documents/Labels/LabelDocumentData.cs).
+[label DTO](../../src/Documents/Labels/LabelDocumentData.cs),
+[list DTOs](../../src/Documents/Lists/ListDocumentData.cs).

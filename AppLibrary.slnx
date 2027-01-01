@@ -1,5 +1,9 @@
 <Solution>
-  <Folder Name="/docs/" />
+  <Folder Name="/docs/">
+    <File Path="docs/functional/README.md" />
+    <File Path="docs/functional/unfinished.md" />
+    <File Path="docs/functional/use-cases.md" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path="CHANGELOG.md" />
     <File Path="Directory.Build.props" />

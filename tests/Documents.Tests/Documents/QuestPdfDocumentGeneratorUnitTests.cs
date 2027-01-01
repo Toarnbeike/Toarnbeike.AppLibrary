@@ -2,8 +2,10 @@
 using Toarnbeike.AppLibrary.DependencyInjection;
 using Toarnbeike.AppLibrary.Invoices;
 using Toarnbeike.AppLibrary.Labels;
+using Toarnbeike.AppLibrary.Lists;
 using Toarnbeike.AppLibrary.Letters;
 using Toarnbeike.AppLibrary.Letters.LetterSections;
+using Toarnbeike.AppLibrary.Services;
 using Toarnbeike.Results;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,13 +14,22 @@ namespace Toarnbeike.AppLibrary.Documents;
 public class QuestPdfDocumentGeneratorUnitTests
 {
     private readonly QuestPdfDocumentGenerator generator =
-        new(QuestPdfLicense.Community);
+        new(QuestPdfLicense.Community, new FixedDateTimeProvider());
 
     [Test]
     public void Constructor_UnknownLicense_ThrowsArgumentOutOfRangeException()
     {
         Should.Throw<ArgumentOutOfRangeException>(
-            () => new QuestPdfDocumentGenerator((QuestPdfLicense)999));
+            () => new QuestPdfDocumentGenerator(
+                (QuestPdfLicense)999,
+                new FixedDateTimeProvider()));
+    }
+
+    [Test]
+    public void Constructor_NullDateTimeProvider_ThrowsArgumentNullException()
+    {
+        Should.Throw<ArgumentNullException>(
+            () => new QuestPdfDocumentGenerator(QuestPdfLicense.Community, null!));
     }
 
     [Test]
@@ -330,6 +341,123 @@ public class QuestPdfDocumentGeneratorUnitTests
     }
 
     [Test]
+    public async Task PrintList_NullData_ReturnsExceptionFailure()
+    {
+        var result = await generator.PrintList<ListItem>(null!, CreateFullPath());
+
+        GetFailure(result).ShouldBeOfType<ExceptionFailure>();
+    }
+
+    [Test]
+    public async Task PrintList_NullItems_ReturnsExceptionFailure()
+    {
+        var data = new ListDocumentData<ListItem>(
+            "Title",
+            null!,
+            [new ListColumn<ListItem>("Name", 40, item => item.Name)]);
+
+        var result = await generator.PrintList(data, CreateFullPath());
+
+        GetFailure(result).ShouldBeOfType<ExceptionFailure>();
+    }
+
+    [Test]
+    public async Task PrintList_NullColumns_ReturnsExceptionFailure()
+    {
+        var data = new ListDocumentData<ListItem>(
+            "Title",
+            [],
+            null!);
+
+        var result = await generator.PrintList(data, CreateFullPath());
+
+        GetFailure(result).ShouldBeOfType<ExceptionFailure>();
+    }
+
+    [Test]
+    public async Task PrintList_NoColumns_ReturnsExceptionFailure()
+    {
+        var data = new ListDocumentData<ListItem>("Title", [], []);
+
+        var result = await generator.PrintList(data, CreateFullPath());
+
+        GetFailure(result).ShouldBeOfType<ExceptionFailure>();
+    }
+
+    [Test]
+    public async Task PrintList_NonPositiveColumnWidth_ReturnsExceptionFailure()
+    {
+        var data = new ListDocumentData<ListItem>(
+            "Title",
+            [new ListItem("Name")],
+            [new ListColumn<ListItem>("Name", 0, item => item.Name)]);
+
+        var result = await generator.PrintList(data, CreateFullPath());
+
+        GetFailure(result).ShouldBeOfType<ExceptionFailure>();
+    }
+
+    [Test]
+    public async Task PrintList_NonFiniteColumnWidth_ReturnsExceptionFailure()
+    {
+        var data = new ListDocumentData<ListItem>(
+            "Title",
+            [new ListItem("Name")],
+            [new ListColumn<ListItem>("Name", float.NaN, item => item.Name)]);
+
+        var result = await generator.PrintList(data, CreateFullPath());
+
+        GetFailure(result).ShouldBeOfType<ExceptionFailure>();
+    }
+
+    [Test]
+    public async Task PrintList_NullValueSelector_ReturnsExceptionFailure()
+    {
+        var data = new ListDocumentData<ListItem>(
+            "Title",
+            [new ListItem("Name")],
+            [new ListColumn<ListItem>("Name", 40, null!)]);
+
+        var result = await generator.PrintList(data, CreateFullPath());
+
+        GetFailure(result).ShouldBeOfType<ExceptionFailure>();
+    }
+
+    [Test]
+    public async Task PrintList_ColumnsWiderThanPage_ReturnsExceptionFailure()
+    {
+        var data = new ListDocumentData<ListItem>(
+            "Title",
+            [new ListItem("Name")],
+            [
+                new ListColumn<ListItem>("First", 80, item => item.Name),
+                new ListColumn<ListItem>("Second", 80, item => item.Name)
+            ]);
+
+        var result = await generator.PrintList(data, CreateFullPath());
+
+        GetFailure(result).ShouldBeOfType<ExceptionFailure>();
+    }
+
+    [Test]
+    public async Task PrintList_SelectorThrows_ReturnsSystemFailure()
+    {
+        var data = new ListDocumentData<ListItem>(
+            "Title",
+            [new ListItem("Name")],
+            [
+                new ListColumn<ListItem>(
+                    "Name",
+                    40,
+                    _ => throw new InvalidOperationException("Selector failed."))
+            ]);
+
+        var result = await generator.PrintList(data, CreateFullPath());
+
+        GetFailure(result).ShouldBeOfType<SystemFailure>();
+    }
+
+    [Test]
     public void AddQuestPdfPrinting_NullServices_ThrowsArgumentNullException()
     {
         Should.Throw<ArgumentNullException>(
@@ -388,6 +516,15 @@ public class QuestPdfDocumentGeneratorUnitTests
 
     private static AddresseeData CreateAddressee() =>
         new("Receiver", "Street 2", "2000 BB", "City");
+
+    private sealed record ListItem(string Name);
+
+    private sealed class FixedDateTimeProvider : IDateTimeProvider
+    {
+        public DateTime UtcNow => new(2026, 12, 27, 12, 0, 0, DateTimeKind.Utc);
+        public DateTimeOffset Now => new(UtcNow);
+        public DateOnly Today => new(2026, 12, 27);
+    }
 
     private static Failure GetFailure(Result<FileInfo> result) =>
         result switch
