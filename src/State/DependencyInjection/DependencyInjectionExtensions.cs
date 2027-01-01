@@ -65,8 +65,8 @@ public static class DependencyInjectionExtensions
         private void AddUnitOfWork()
         {
             services.AddScoped<IUnitOfWork, UnitOfWork>();
-            services.AddSingleton<IEventDispatcher, EventDispatcher>();
-            services.AddSingleton<EventHandlerFactory>();
+            services.AddScoped<IEventDispatcher, EventDispatcher>();
+            services.AddScoped<EventHandlerFactory>();
         }
     }
 }

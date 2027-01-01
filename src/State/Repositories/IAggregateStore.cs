@@ -36,11 +36,13 @@ public interface IAggregateStore
         where TAggregate : IAggregate;
 
     /// <summary>
-    /// Sets all aggregates of a specific type in the store.
+    /// Replaces the complete aggregate store with the supplied aggregate snapshot.
     /// </summary>
-    /// <typeparam name="TAggregate">The type of the aggregates to set</typeparam>
-    /// <param name="aggregates">The aggregates to set</param>
-    Task SetAll<TAggregate>(
-        IEnumerable<TAggregate> aggregates)
-        where TAggregate : IAggregate;
+    /// <remarks>
+    /// The existing store is cleared before the supplied aggregates are grouped by
+    /// runtime type. Call this operation once with all aggregate types from the
+    /// complete snapshot, rather than once per type.
+    /// </remarks>
+    /// <param name="aggregates">All aggregates in the snapshot.</param>
+    Task SetAll(IEnumerable<IAggregate> aggregates);
 }

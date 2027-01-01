@@ -48,6 +48,6 @@ internal sealed class SnapshotDefinition<TAggregate, TSnapshot>(
             .Select(mapper.FromSnapshot)
             .ToArray();
 
-        dataStore.SetAll(aggregates);
+        dataStore.SetAll(aggregates.Cast<IAggregate>());
     }
 }

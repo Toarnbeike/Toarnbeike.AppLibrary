@@ -1,4 +1,4 @@
-﻿using Toarnbeike.Optional.TestExtensions;
+﻿using Toarnbeike.Functional.TestExtensions;
 
 namespace Toarnbeike.AppLibrary.Entities.Audits;
 
@@ -12,6 +12,7 @@ public class SoftDeleteInfoTests
         emptySoftDeleteInfo.DeletedBy.ShouldBeNone();
         emptySoftDeleteInfo.DeletedAt.ShouldBeNone();
     }
+
     [Test]
     public void NotDeleted_SoftDeleteInfo_HasDefaultValues()
     {

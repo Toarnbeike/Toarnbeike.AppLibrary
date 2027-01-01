@@ -48,7 +48,9 @@ internal sealed partial class UnitOfWork(
             _domainEvents.Enqueue(@event);
         }
 
-        return transition.Value;
+        return current.Match(
+            whenSome: value => value,
+            whenNone: () => transition.Value);
     }
 
     public async Task<Result> Commit(string mutationDescription)
@@ -69,6 +71,7 @@ internal sealed partial class UnitOfWork(
                 mutationStore.RegisterMutation(batch);
             }
 
+            _mutations.Clear();
             LogCommit(mutationDescription);
             return Result.Success();
         }

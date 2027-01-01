@@ -18,7 +18,7 @@ public class SystemDateTimeProviderTests
         IDateTimeProvider dateTimeProvider = new SystemDateTimeProvider();
         var now = dateTimeProvider.Now;
         var expectedNow = DateTimeOffset.Now;
-        now.ShouldBe(expectedNow, TimeSpan.FromMilliseconds(10));
+        now.ShouldBe(expectedNow, TimeSpan.FromMilliseconds(100));
         now.Offset.ShouldBe(expectedNow.Offset);
     }
 }

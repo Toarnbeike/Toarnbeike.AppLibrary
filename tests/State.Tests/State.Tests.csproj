@@ -11,6 +11,7 @@
 		<PackageReference Include="NSubstitute" />
 		<PackageReference Include="Shouldly" />
 		<PackageReference Include="TUnit" />
+		<PackageReference Include="Toarnbeike.Functional.TestExtensions" />
 	</ItemGroup>
 
 	<ItemGroup>

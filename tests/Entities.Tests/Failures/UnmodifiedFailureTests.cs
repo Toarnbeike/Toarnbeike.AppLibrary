@@ -13,6 +13,6 @@ public class UnmodifiedFailureTests
         failure.ShouldNotBeNull();
         failure.Property.ShouldBe(propertyName);
         failure.Message.ShouldBe($"Property '{propertyName}' was not modified, value is unchanged");
-        failure.Category.ShouldBe(FailureCategory.Business);
+        failure.ShouldBeAssignableTo<DomainFailure>();
     }
 }

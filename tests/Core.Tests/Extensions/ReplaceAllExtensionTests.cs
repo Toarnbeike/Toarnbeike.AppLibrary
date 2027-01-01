@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace Toarnbeike.AppLibrary.DependencyInjection;
+namespace Toarnbeike.AppLibrary.Extensions;
 
 public class ReplaceAllExtensionTests
 {

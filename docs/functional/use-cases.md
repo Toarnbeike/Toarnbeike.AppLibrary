@@ -25,6 +25,8 @@ packages and uses Microsoft dependency injection.
    provided overload.
 4. Provide an `ISnapshotStore` for the state manager. Configure snapshot
    definitions, migrations and a storage implementation if persistence is needed.
+   A store read must assemble all aggregate types and replace the in-memory store
+   with one `IAggregateStore.SetAll` call.
 5. Register each `IDomainEventHandler<TEvent>` that should handle events. Supply
    logging and any dependencies required by application services.
 
@@ -156,7 +158,8 @@ sequenceDiagram
 
 1. Apply each successful transition with `ApplyTransition`.
 2. Call `Commit(description)`. The unit of work dispatches queued events and,
-   when mutations exist, registers one batch for undo and redo.
+   when mutations exist, registers one batch for undo and redo. Await `Commit`
+   before ending the dependency-injection scope used for the operation.
 3. Report the result to the user. Call the state manager's `Save` separately
    when durable persistence is required.
 
@@ -164,8 +167,11 @@ sequenceDiagram
 before `Commit`, not isolated until commit. On an event failure or exception
 during commit, the unit of work rolls back its recorded mutations. The
 application can also call `Rollback` explicitly. Rollback does not guarantee
-reversal of external effects already performed by event handlers. A handler
-failure is returned to the caller. See the [limitations](unfinished.md#web-request-isolation-and-event-handlers)
+reversal of external effects already performed by event handlers. Domain event
+handlers share the operation's scope and are awaited sequentially. Fire-and-forget
+integration after the request is not supported by this dispatch mechanism and
+should be implemented separately, for example through an outbox. A handler
+failure is returned to the caller. See the [limitations](unfinished.md#unit-of-work-and-event-handlers)
 before using this as a web transaction boundary.
 
 **Source:** [unit of work contract](../../src/State/UoW/IUnitOfWork.cs),
@@ -190,8 +196,7 @@ mutation batch.
 committed mutation clears redo history. A successful load or save clears both
 history stacks; undo and redo are in-memory operations and do not themselves
 save to disk. `IApplicationStateManager.GetStatus()` exposes initialization,
-modification and history flags, with the modification caveat documented in
-[unfinished work](unfinished.md#state-and-history-limitations).
+modification and history flags.
 
 **Source:** [mutation store](../../src/State/Mutations/InMemoryMutationStore.cs),
 [state manager](../../src/State/State/ApplicationStateManager.cs).

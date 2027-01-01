@@ -1,6 +1,4 @@
-﻿using Toarnbeike.Optional;
-using Toarnbeike.Optional.Extensions;
-using Toarnbeike.Optional.TestExtensions;
+﻿using Toarnbeike.Functional.TestExtensions;
 
 namespace Toarnbeike.AppLibrary.Repositories;
 
@@ -97,18 +95,20 @@ public class InMemoryAggregateStoreTests
     }
 
     [Test]
-    public async Task SetAll_ShouldReplaceExistingAggregates()
+    public async Task SetAll_ShouldReplaceCompleteStore()
     {
-        var aggregate1 = SimpleAggregate.CreateNew();
-        var aggregate2 = SimpleAggregate.CreateNew();
-        await _store.Set(aggregate1.Id, aggregate1.AsOption());
+        var oldSimple = SimpleAggregate.CreateNew();
+        var oldTest = TestAggregate.CreateNew(SubEntity.CreateNew("old"));
+        var newSimple = SimpleAggregate.CreateNew();
+        var newTest = TestAggregate.CreateNew(SubEntity.CreateNew("new"));
+        await _store.Set(oldSimple.Id, oldSimple.AsOption());
+        await _store.Set(oldTest.Id, oldTest.AsOption());
 
-        // Now the store contains just aggregate1.
-        // SetAll loads all aggregates, replacing the existing ones.
-        await _store.SetAll([aggregate2]);
+        await _store.SetAll([newSimple, newTest]);
 
-        var allAggregates = (await _store.GetAll<SimpleAggregate>()).ToList();
-        allAggregates.ShouldNotContain(aggregate1);
-        allAggregates.ShouldContain(aggregate2);
+        (await _store.GetAll<SimpleAggregate>()).ShouldBe([newSimple]);
+        (await _store.GetAll<TestAggregate>()).ShouldBe([newTest]);
+        (await _store.Get<SimpleAggregate>(oldSimple.Id)).ShouldBeNone();
+        (await _store.Get<TestAggregate>(oldTest.Id)).ShouldBeNone();
     }
 }

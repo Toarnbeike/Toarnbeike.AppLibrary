@@ -18,10 +18,20 @@ For developer-oriented use cases, flows, and known limitations, see the
 	- DomainEvents
 
 - `State` library with:
-	- Snapshot management for aggregates, including mapping, migrations, and dependency injection registration.
-	- Application state management, including loading, saving, and tracking initialization and modification status.
-	- Mutations, with an in memory mutation store and batching support.
-	- Read repositories for aggregates, backed by loaded snapshots.
+	- Application state management for loading and saving through an externally provided snapshot store.
+	- Mutations, with an in-memory mutation store, undo/redo, and batching support.
+	- Read repositories for aggregates, backed by the in-memory aggregate store.
+	- Units of work and sequential domain-event dispatch.
+
+	> The standard in-memory aggregate and mutation stores are designed for one
+	> active application/user at a time. They do not provide concurrency control,
+	> multi-user isolation, or tenant isolation. Applications with those
+	> requirements must supply or compose suitable state-management infrastructure.
+	> Loading a snapshot replaces the complete in-memory aggregate store. The
+	> snapshot provider must therefore collect every aggregate type and call
+	> `SetAll` once, rather than loading aggregate types separately.
+	> Domain event dispatch is scoped and sequential. `Commit` must be awaited
+	> before the operation's dependency-injection scope is closed.
 
 - `JsonPersistence` library with:
 	- JSON persistence for snapshots, with support for zipped files.

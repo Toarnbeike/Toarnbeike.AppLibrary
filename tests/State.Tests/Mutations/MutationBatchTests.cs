@@ -29,6 +29,18 @@ public class MutationBatchTests
         _revertedActions.ShouldBe(["Mutation2 Reverted", "Mutation1 Reverted"]);
     }
 
+    [Test]
+    public async Task MutationBatch_CopiesMutations_WhenBatchIsRegistered()
+    {
+        var mutations = new List<IMutation> { CreateMutation(1) };
+        var batch = new MutationBatch(mutations, "Batch");
+
+        mutations.Clear();
+        await batch.Apply();
+
+        _appliedActions.ShouldBe(["Mutation1 Applied"]);
+    }
+
     private Mutation CreateMutation(int index)
     {
         return new Mutation($"Mutation{index}",

@@ -21,11 +21,13 @@ expect registrations that are absent from the current
 ## Loading multiple aggregate types
 
 The [snapshot definition](../../src/Persistence/Snapshots/Implementation/SnapshotDefinition.cs)
-loads each aggregate type through `SetAll`. The default
+currently loads each aggregate type through `SetAll`. The default
 [in-memory aggregate store](../../src/State/Repositories/InMemoryAggregateStore.cs)
-clears the entire store on every `SetAll`, not just the type being loaded. As a
-result, loading snapshots for multiple aggregate types can discard types loaded
-earlier. Do not rely on multi-aggregate restoration until this is addressed.
+intentionally clears and replaces the entire store on `SetAll`; `SetAll` accepts
+all aggregate types in one complete snapshot. A persistence implementation must
+therefore compose all snapshot definitions into one aggregate collection and load
+that collection with a single `SetAll` call. The current per-definition loading
+flow needs to be adapted before multi-aggregate restoration can be used.
 
 ## First run and persistence errors
 
@@ -43,43 +45,27 @@ completion alone to establish that the write succeeded.
 See [writer](../../src/Persistence.Json/Persistence/JsonZipSnapshotWriter.cs) and
 [direct builder](../../src/Persistence.Json/Utilities/DirectJsonZipStorageBuilder.cs).
 
-## Web request isolation and event handlers
-
-`AddStateManagement()` registers the aggregate store, mutation history and state
-manager as singletons. The in-memory store uses ordinary dictionaries and the
-history uses stacks without synchronization. Concurrent requests, multiple users,
-and tenants therefore need an explicit isolation and concurrency design; the
-library does not provide one.
+## Unit of work and event handlers
 
 Transitions are applied before commit, so another operation can potentially
 observe uncommitted changes. A rollback reverses recorded in-memory mutations,
-not arbitrary side effects in handlers. The event dispatcher and its factory are
-singletons and resolve handlers from the provider captured by the factory;
-scoped web dependencies in handlers are therefore not safely request-scoped by
-this infrastructure. Also, the unit of work retains its mutation list after a
-successful commit, and registered batches reference that list. Reusing the same
-instance for further transitions, commits, or rollback can therefore change
-previously registered history. Treat one unit of work as one operation and
-design external effects and failure recovery explicitly.
+not arbitrary side effects in handlers. The unit of work, event dispatcher,
+handler factory and handlers run in the same dependency-injection scope.
+`Commit` must be awaited before that scope ends. Integrations that must continue
+after the operation or request are not fire-and-forget domain events; they need
+an explicit durable mechanism such as an outbox. Treat one unit of work as one
+operation and design external effects and failure recovery explicitly.
 
 See [registrations](../../src/State/DependencyInjection/DependencyInjectionExtensions.cs),
 [unit of work](../../src/State/UoW/UnitOfWork.cs) and
 [handler factory](../../src/State/Events/EventHandlerFactory.cs).
 
-## State and history limitations
-
-The state manager computes `IsModified` directly from `CanUndo`. It indicates
-whether there is undo history, rather than comparing current data with the last
-saved snapshot. In particular, undoing all changes leaves redo history but
-reports `IsModified = false`. Save and load clear both histories on success;
-the application should not treat these flags as a general-purpose durable-change
-or concurrency mechanism.
+## Audited values
 
 The unit of work updates audit metadata in the value stored in the aggregate
 store, but `ApplyTransition` returns the original transition value. Code needing
 the stored audited value should not assume the returned value contains those
-updates. See [state manager](../../src/State/State/ApplicationStateManager.cs)
-and [unit of work](../../src/State/UoW/UnitOfWork.cs).
+updates. See [unit of work](../../src/State/UoW/UnitOfWork.cs).
 
 ## Web application and examples
 

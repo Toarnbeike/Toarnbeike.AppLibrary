@@ -17,7 +17,7 @@ public readonly record struct AuditInfo(
     /// Initializes an empty <see cref="AuditInfo"/> instance.
     /// </summary>
     /// <remarks>Use as a default or sentinel value when no audit data is available.</remarks>
-    public static AuditInfo Empty => default;
+    public static AuditInfo Empty => new(default, null!, Option.None, Option.None);
 
     /// <summary>
     /// Updates the audit information with the specified creation details.

@@ -15,7 +15,7 @@ public readonly record struct SoftDeleteInfo(
     /// Initializes an empty <see cref="SoftDeleteInfo"/> instance.
     /// </summary>
     /// <remarks>Use as a default or sentinel value when no soft delete data is available.</remarks>
-    public static SoftDeleteInfo Empty => default;
+    public static SoftDeleteInfo Empty => new(false, Option.None, Option.None);
 
     /// <summary>
     /// Gets a <see cref="SoftDeleteInfo"/> instance representing a not-deleted state.

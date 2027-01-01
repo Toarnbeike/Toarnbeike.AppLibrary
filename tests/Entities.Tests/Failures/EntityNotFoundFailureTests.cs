@@ -1,6 +1,4 @@
-﻿using Toarnbeike.Results;
-
-namespace Toarnbeike.AppLibrary.Failures;
+﻿namespace Toarnbeike.AppLibrary.Failures;
 
 public class EntityNotFoundFailureTests
 {
@@ -15,7 +13,7 @@ public class EntityNotFoundFailureTests
         failure.SearchDescription.ShouldBe(searchDescription);
         failure.Type.ShouldBe(typeof(TestEntity));
         failure.Message.ShouldBe($"Entity of type {typeof(TestEntity)} not found");
-        failure.Category.ShouldBe(FailureCategory.Business);
+        failure.ShouldBeAssignableTo<DomainFailure>();
     }
 
     [Test]
@@ -29,6 +27,6 @@ public class EntityNotFoundFailureTests
         failure.SearchDescription.ShouldBe($"By id '{entityId}'");
         failure.Type.ShouldBe(typeof(TestEntity));
         failure.Message.ShouldBe($"Entity of type {typeof(TestEntity)} not found");
-        failure.Category.ShouldBe(FailureCategory.Business);
+        failure.ShouldBeAssignableTo<DomainFailure>();
     }
 }

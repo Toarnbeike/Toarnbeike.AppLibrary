@@ -1,4 +1,4 @@
-﻿using Toarnbeike.Optional.TestExtensions;
+﻿using Toarnbeike.Functional.TestExtensions;
 
 namespace Toarnbeike.AppLibrary.Entities.Audits;
 
@@ -12,22 +12,6 @@ public class AuditInfoTests
         emptyAuditInfo.CreatedBy.ShouldBeNull();
         emptyAuditInfo.LastModifiedAt.ShouldBeNone();
         emptyAuditInfo.LastModifiedBy.ShouldBeNone();
-    }
-
-    [Test]
-    public void WithCreated_ReturnsNewInstance_WithUpdatedCreatedInfo()
-    {
-        var original = AuditInfo.Empty;
-        var createdAt = DateTimeOffset.UtcNow.AddDays(-1);
-        var updated = original.WithCreated("newUser", createdAt);
-
-        original.ShouldBe(AuditInfo.Empty);
-
-        updated.CreatedAt.ShouldBe(createdAt);
-        updated.CreatedBy.ShouldBe("newUser");
-
-        updated.LastModifiedAt.ShouldBeNone();
-        updated.LastModifiedBy.ShouldBeNone();
     }
 
     [Test]

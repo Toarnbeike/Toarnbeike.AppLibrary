@@ -51,10 +51,18 @@ internal sealed class InMemoryAggregateStore : IAggregateStore
     }
     
     /// <inheritdoc />
-    public async Task SetAll<TAggregate>(IEnumerable<TAggregate> aggregates)
-        where TAggregate : IAggregate
+    public async Task SetAll(IEnumerable<IAggregate> aggregates)
     {
+        var stores = aggregates
+            .GroupBy(aggregate => aggregate.GetType())
+            .ToDictionary(
+                group => group.Key,
+                group => group.ToDictionary(aggregate => aggregate.EntityId, aggregate => (object)aggregate));
+
         _stores.Clear();
-        _stores[typeof(TAggregate)] = aggregates.ToDictionary(aggregate => aggregate.EntityId, aggregate => (object)aggregate);
+        foreach (var (aggregateType, store) in stores)
+        {
+            _stores[aggregateType] = store;
+        }
     }
 }
